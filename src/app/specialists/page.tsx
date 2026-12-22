@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
+import {
+  SpecialistsDirectory,
+  SpecialistsDirectorySkeleton,
+} from "@/components/specialists/specialists-directory";
 
 export const metadata: Metadata = { title: "Find Specialists" };
 
 export default function SpecialistsPage() {
   return (
-    <PagePlaceholder
-      title="Find Specialists"
-      description="Browse verified specialists by department, location, and availability. Specialist discovery is coming next."
-    />
+    <Suspense fallback={<SpecialistsDirectorySkeleton />}>
+      <SpecialistsDirectory />
+    </Suspense>
   );
 }

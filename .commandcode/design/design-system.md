@@ -110,7 +110,8 @@ Sizes: `default` `h-11 px-5`; `sm` `h-11 px-4`; `lg` `h-12 px-6`; `icon` `size-1
 
 ## States and Surfaces
 
-- **Brand landing:** asymmetric two-column hero with a daily care-board proof object, role band, ledger capability list, dark evergreen care-path section, and a quiet sage decision band.
+- **Brand landing:** asymmetric animated hero with specialty and city search, dark brand search overview panel, real API-backed featured verified specialists, six-department directory grid, dark four-step care path, live trust metrics banner, and an API-backed specialist testimonial slider.
+- **Specialist directory:** functional specialty and city filters mirrored in the URL, real verified doctor cards with loading, error, retry, empty, and filtered-result states.
 - **Auth:** split frame with a solid evergreen panel, numbered highlights, paper form column, inline validation, loading labels, and visible error alerts.
 - **Product dashboards:** flat paper page, role identity chip, numbered workspace rows with dividers, one bordered next-action panel, and one dark access note. No uniform feature-card grid.
 - **Profile settings:** responsive two-column layout with an editable personal-information panel, read-only email field, ImgBB-backed profile photo uploader with preview and status messages, and a dark account-access panel showing role and status.

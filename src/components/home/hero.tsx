@@ -1,62 +1,54 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  ArrowRight,
-  CalendarDays,
-  Check,
-  MessageCircle,
-  Pill,
-  Stethoscope,
+  BadgeCheck,
+  CalendarCheck2,
+  HeartPulse,
+  Search,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  MEDICAL_DEPARTMENTS,
+  buildSpecialistSearchHref,
+} from "@/lib/specialist-search";
 
 const EASE_SETTLE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const careBoardRows = [
-  {
-    time: "08:00",
-    title: "Medication check-in",
-    detail: "Morning dose confirmed",
-    status: "Done",
-    tone: "done",
-    icon: Pill,
-  },
-  {
-    time: "10:30",
-    title: "Dr. Patel · Cardiology",
-    detail: "Follow-up visit · Room 4B",
-    status: "Next",
-    tone: "next",
-    icon: Stethoscope,
-  },
-  {
-    time: "14:00",
-    title: "Care team update",
-    detail: "2 new messages from nursing",
-    status: "Open",
-    tone: "open",
-    icon: MessageCircle,
-  },
-] as const;
-
-const statusStyles: Record<(typeof careBoardRows)[number]["tone"], string> = {
-  done: "border-brand-200 bg-brand-50 text-brand-800",
-  next: "border-clay-200 bg-clay-50 text-clay-800",
-  open: "border-border bg-background text-muted-foreground",
-};
-
 export function Hero() {
+  const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
+  const [specialty, setSpecialty] = useState("all");
+  const [city, setCity] = useState("");
 
   const entrance = (delay: number) => ({
     initial: shouldReduceMotion ? false : { opacity: 0, y: 18 },
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.55, delay, ease: EASE_SETTLE },
   });
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    router.push(
+      buildSpecialistSearchHref({
+        specialty,
+        location: city,
+      })
+    );
+  }
 
   return (
     <section className="relative isolate overflow-hidden border-b border-border bg-background">
@@ -65,67 +57,92 @@ export function Hero() {
         aria-hidden="true"
       />
 
-      <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 pt-14 pb-16 sm:px-6 sm:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:pt-24 lg:pb-24">
+      <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 pt-14 pb-16 sm:px-6 sm:pt-20 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-16 lg:pt-24 lg:pb-24">
         <div className="max-w-2xl">
           <motion.h1
             {...entrance(0)}
             className="font-display text-5xl font-medium tracking-tight text-balance text-foreground sm:text-6xl lg:text-7xl"
           >
-            Care that keeps up with life.
+            Find the right care, without the runaround.
           </motion.h1>
 
           <motion.p
             {...entrance(0.08)}
             className="mt-6 max-w-xl text-base leading-7 text-pretty text-muted-foreground sm:text-lg sm:leading-8"
           >
-            WeCare keeps appointments, medication reminders, and care team
-            conversations in one clear place, so the next step is always easy
-            to find.
+            Search verified specialists by specialty and city, compare real
+            profiles, and keep the next care step in one clear place.
           </motion.p>
 
-          <motion.div
+          <motion.form
             {...entrance(0.16)}
-            className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-4 sm:gap-x-5"
+            onSubmit={handleSearch}
+            noValidate
+            className="mt-8 rounded-panel border border-border bg-card p-4 shadow-lift sm:p-5"
           >
-            <Button asChild size="lg">
-              <Link href="/register">
-                Create your account
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-            <Link
-              href="/login"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-sm font-semibold text-brand-800 underline-offset-4 transition-colors outline-none hover:text-clay-700 hover:underline focus-visible:ring-3 focus-visible:ring-ring"
-            >
-              I already have an account
-              <ArrowRight
-                className="size-4 transition-transform duration-200 ease-settle group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </motion.div>
+            <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+              <div className="grid gap-2">
+                <Label htmlFor="hero-specialty">Specialty</Label>
+                <Select value={specialty} onValueChange={setSpecialty}>
+                  <SelectTrigger id="hero-specialty" className="w-full">
+                    <SelectValue placeholder="All specialties" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All specialties</SelectItem>
+                    {MEDICAL_DEPARTMENTS.map((department) => (
+                      <SelectItem
+                        key={department.slug}
+                        value={department.name}
+                      >
+                        {department.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-          <motion.div
-            {...entrance(0.24)}
-            className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-xs font-medium text-muted-foreground"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Check className="size-3.5 text-brand-700" aria-hidden="true" />
-              For patients
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Check className="size-3.5 text-brand-700" aria-hidden="true" />
-              For doctors and operators
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Check className="size-3.5 text-brand-700" aria-hidden="true" />
-              For care administrators
-            </span>
-          </motion.div>
+              <div className="grid gap-2">
+                <Label htmlFor="hero-city">City</Label>
+                <Input
+                  id="hero-city"
+                  name="location"
+                  placeholder="e.g. Toronto"
+                  autoComplete="address-level2"
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                />
+              </div>
+
+              <Button type="submit" size="lg" className="w-full md:w-auto">
+                <Search className="size-4" aria-hidden="true" />
+                Search specialists
+              </Button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-xs">
+              <span className="text-muted-foreground">Popular:</span>
+              {MEDICAL_DEPARTMENTS.slice(0, 4).map((department) => (
+                <Link
+                  key={department.slug}
+                  href={buildSpecialistSearchHref({
+                    specialty: department.name,
+                  })}
+                  className="inline-flex min-h-9 items-center rounded-control px-1 font-medium text-brand-800 outline-none transition-colors hover:text-clay-700 hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                >
+                  {department.name}
+                </Link>
+              ))}
+            </div>
+
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">
+              Search opens the verified specialist directory with your filters
+              applied.
+            </p>
+          </motion.form>
         </div>
 
         <motion.aside
-          aria-label="Preview of a daily WeCare care board"
+          aria-label="WeCare specialist search overview"
           initial={
             shouldReduceMotion ? false : { opacity: 0, y: 22, scale: 0.99 }
           }
@@ -133,78 +150,68 @@ export function Hero() {
           transition={{ duration: 0.65, delay: 0.12, ease: EASE_SETTLE }}
           className="w-full lg:justify-self-end"
         >
-          <div className="overflow-hidden rounded-stage border border-brand-900/15 bg-card shadow-lift">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-control bg-brand-900 text-brand-50">
-                  <CalendarDays className="size-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="font-mono text-xs leading-4 text-muted-foreground">
-                    Care board · preview
-                  </p>
-                  <p className="text-sm font-semibold">
-                    Thursday, 22 December
-                  </p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-2 rounded-control border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-800">
-                <span
-                  className="size-1.5 rounded-full bg-clay-500"
+          <div className="overflow-hidden rounded-stage border border-brand-800 bg-brand-950 p-6 text-brand-50 shadow-lift sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-brand-50/70">
+                <HeartPulse
+                  className="size-4 text-clay-400"
                   aria-hidden="true"
                 />
-                On track
+                WeCare care search
+              </span>
+              <span className="rounded-control border border-brand-50/20 px-2.5 py-1 font-mono text-xs text-brand-50/70">
+                Live directory
               </span>
             </div>
 
-            <ul className="divide-y divide-border">
-              {careBoardRows.map((row) => {
-                const Icon = row.icon;
+            <div className="flex items-center justify-center py-5 sm:py-7">
+              <svg
+                viewBox="0 0 32 32"
+                className="size-40 sm:size-48"
+                aria-hidden="true"
+              >
+                <g
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path
+                    d="M16 24.5C14.2 23.4 8 19 8 13.5C8 10.8 10.1 8.8 12.7 8.8C14.2 8.8 15.4 9.5 16 10.7C16.6 9.5 17.8 8.8 19.3 8.8C21.9 8.8 24 10.8 24 13.5C24 19 17.8 23.4 16 24.5Z"
+                    stroke="var(--color-brand-50)"
+                    strokeWidth="1.25"
+                  />
+                  <path
+                    d="M8.4 16H12.4L13.2 17.4L14.8 12.8L16.5 18.2L17.5 16H23.6"
+                    stroke="var(--color-clay-400)"
+                    strokeWidth="1.15"
+                  />
+                </g>
+              </svg>
+            </div>
 
-                return (
-                  <li
-                    key={row.title}
-                    className="grid grid-cols-[3.25rem_1fr_auto] items-start gap-3 px-5 py-4 sm:gap-4 sm:px-6"
-                  >
-                    <span className="pt-1 font-mono text-xs text-muted-foreground">
-                      {row.time}
-                    </span>
-                    <div className="flex min-w-0 items-start gap-3">
-                      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control border border-border bg-background text-brand-700">
-                        <Icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold">{row.title}</p>
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                          {row.detail}
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      className={cn(
-                        "mt-1 inline-flex rounded-control border px-2 py-0.5 text-xs font-medium",
-                        statusStyles[row.tone]
-                      )}
-                    >
-                      {row.status}
-                    </span>
-                  </li>
-                );
-              })}
+            <ul className="grid gap-3 border-t border-brand-50/15 pt-5 text-sm text-brand-50/80">
+              <li className="flex items-start gap-3">
+                <Search
+                  className="mt-0.5 size-4 shrink-0 text-clay-400"
+                  aria-hidden="true"
+                />
+                Search verified specialists by specialty and city
+              </li>
+              <li className="flex items-start gap-3">
+                <BadgeCheck
+                  className="mt-0.5 size-4 shrink-0 text-clay-400"
+                  aria-hidden="true"
+                />
+                Compare real profiles, consultation fees, and availability
+              </li>
+              <li className="flex items-start gap-3">
+                <CalendarCheck2
+                  className="mt-0.5 size-4 shrink-0 text-clay-400"
+                  aria-hidden="true"
+                />
+                Keep the next care step organized in one place
+              </li>
             </ul>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary/60 px-5 py-3.5 sm:px-6">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span
-                  className="size-2 rounded-full bg-brand-600"
-                  aria-hidden="true"
-                />
-                Care team synced 2 minutes ago
-              </div>
-              <span className="font-mono text-xs text-muted-foreground">
-                3 items today
-              </span>
-            </div>
           </div>
         </motion.aside>
       </div>
