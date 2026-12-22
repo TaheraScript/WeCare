@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ListChecks,
   Settings,
+  ShieldCheck,
   Stethoscope,
   type LucideIcon,
 } from "lucide-react";
@@ -15,16 +16,9 @@ import {
 import { useAuth } from "@/components/auth/auth-provider";
 import { RoleBadge, UserAvatar } from "@/components/layout/user-identity";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import type { UserRole } from "@/lib/api/models";
 
-interface DashboardCard {
+interface DashboardAction {
   title: string;
   description: string;
   href: Route;
@@ -33,19 +27,28 @@ interface DashboardCard {
 }
 
 interface DashboardConfig {
-  eyebrow: string;
   title: string;
   description: string;
-  cards: DashboardCard[];
+  primaryAction: {
+    label: string;
+    description: string;
+    href: Route;
+  };
+  actions: DashboardAction[];
 }
 
 const dashboardConfigs: Record<UserRole, DashboardConfig> = {
   patient: {
-    eyebrow: "Patient dashboard",
     title: "Your care, at a glance",
     description:
-      "Track appointments, find the right specialist, and keep your profile up to date.",
-    cards: [
+      "Track appointments, find the right specialist, and keep your profile current.",
+    primaryAction: {
+      label: "Find a specialist",
+      description:
+        "Browse verified specialists by department, location, and availability.",
+      href: "/specialists",
+    },
+    actions: [
       {
         title: "My Appointments",
         description:
@@ -73,11 +76,16 @@ const dashboardConfigs: Record<UserRole, DashboardConfig> = {
     ],
   },
   operator: {
-    eyebrow: "Operator dashboard",
     title: "Keep care moving smoothly",
     description:
       "Manage the schedule queue, coordinate specialists, and review care operations.",
-    cards: [
+    primaryAction: {
+      label: "Open schedule queue",
+      description:
+        "Review appointment requests and manage the care team schedule.",
+      href: "/schedule",
+    },
+    actions: [
       {
         title: "Schedule Queue",
         description:
@@ -105,11 +113,16 @@ const dashboardConfigs: Record<UserRole, DashboardConfig> = {
     ],
   },
   admin: {
-    eyebrow: "Admin dashboard",
     title: "Oversee the WeCare network",
     description:
       "Manage departments, specialist access, and platform-wide care operations.",
-    cards: [
+    primaryAction: {
+      label: "Manage departments",
+      description:
+        "Review and organize clinics, departments, and service areas.",
+      href: "/departments",
+    },
+    actions: [
       {
         title: "Clinics & Departments",
         description:
@@ -128,8 +141,7 @@ const dashboardConfigs: Record<UserRole, DashboardConfig> = {
       },
       {
         title: "Profile Settings",
-        description:
-          "Manage your admin account details and profile photo.",
+        description: "Manage your admin account details and profile photo.",
         href: "/profile",
         cta: "Open profile",
         icon: Settings,
@@ -143,67 +155,107 @@ export function RoleDashboard({ role }: { role: UserRole }) {
   const config = dashboardConfigs[role];
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
-      <p className="text-sm font-medium text-brand-600">{config.eyebrow}</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        {config.title}
-      </h1>
-      <p className="mt-3 max-w-2xl text-base leading-7 text-pretty text-muted-foreground">
-        {config.description}
-      </p>
-
-      {user ? (
-        <div className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-xl border border-border/70 bg-muted/30 px-4 py-3">
-          <UserAvatar user={user} />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{user.name}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {user.email}
-            </p>
-          </div>
-          <RoleBadge role={user.role} />
+    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
+      <div className="flex flex-col gap-8 border-b border-border pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            {config.title}
+          </h1>
+          <p className="mt-3 text-base leading-7 text-pretty text-muted-foreground">
+            {config.description}
+          </p>
         </div>
-      ) : null}
 
-      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {config.cards.map((card) => {
-          const Icon = card.icon;
-
-          return (
-            <Card
-              key={card.title}
-              className="h-full transition-shadow hover:shadow-md"
-            >
-              <CardHeader className="gap-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
-                  <Icon className="size-5" aria-hidden="true" />
-                </div>
-                <CardTitle className="text-lg">{card.title}</CardTitle>
-                <CardDescription className="leading-6">
-                  {card.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="mt-auto">
-                <Button
-                  asChild
-                  variant="outline"
-                  className="w-full justify-between"
-                >
-                  <Link href={card.href}>
-                    {card.cta}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {user ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-control border border-border bg-card px-3 py-2.5">
+            <UserAvatar user={user} className="size-10" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{user.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {user.email}
+              </p>
+            </div>
+            <RoleBadge role={user.role} />
+          </div>
+        ) : null}
       </div>
 
-      <p className="mt-8 text-xs leading-5 text-muted-foreground">
-        Frontend role checks keep navigation clear, while WeCare-Server remains
-        the final authority for authorization and data access.
-      </p>
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+        <div>
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-lg font-semibold tracking-tight">
+              Your workspace
+            </h2>
+            <span className="font-mono text-xs text-muted-foreground">
+              {String(config.actions.length).padStart(2, "0")} areas
+            </span>
+          </div>
+
+          <div className="mt-4 border-y border-border">
+            {config.actions.map((action, index) => {
+              const Icon = action.icon;
+
+              return (
+                <Link
+                  key={action.title}
+                  href={action.href}
+                  className="group grid grid-cols-[2.5rem_1fr] items-start gap-4 border-b border-border px-1 py-5 transition-colors outline-none last:border-b-0 hover:bg-brand-50/50 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[2.5rem_1fr_auto] sm:items-center sm:gap-5 sm:px-3"
+                >
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div className="flex items-start gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-border bg-background text-brand-700">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="text-base font-semibold tracking-tight">
+                        {action.title}
+                      </h3>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                        {action.description}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="hidden items-center gap-2 text-sm font-medium text-brand-800 transition-colors group-hover:text-clay-700 sm:inline-flex">
+                    {action.cta}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <aside className="flex flex-col gap-5">
+          <div className="rounded-panel border border-border bg-card p-5">
+            <h2 className="text-base font-semibold tracking-tight">
+              Next best action
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              {config.primaryAction.description}
+            </p>
+            <Button asChild className="mt-5 w-full">
+              <Link href={config.primaryAction.href}>
+                {config.primaryAction.label}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+
+          <div className="rounded-panel border border-brand-800 bg-brand-950 p-5 text-brand-50">
+            <ShieldCheck className="size-5 text-clay-400" aria-hidden="true" />
+            <h2 className="mt-4 text-base font-semibold tracking-tight">
+              Access note
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-brand-50/70">
+              Frontend guards keep routes and navigation clear for each role.
+              WeCare-Server remains the final boundary for every request and
+              action.
+            </p>
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }

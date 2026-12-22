@@ -8,8 +8,7 @@ export const metadata: Metadata = { title: "Login" };
 export default function LoginPage() {
   return (
     <AuthShell
-      eyebrow="Welcome back"
-      title="Login to WeCare"
+      title="Welcome back"
       description="Sign in with your email and password, or continue with Google."
     >
       <LoginForm />

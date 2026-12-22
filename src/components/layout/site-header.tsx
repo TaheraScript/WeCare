@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   CalendarDays,
-  HeartPulse,
   LayoutDashboard,
   Loader2,
   LogIn,
@@ -18,11 +17,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { UserDropdown } from "@/components/layout/user-dropdown";
 import { UserIdentity } from "@/components/layout/user-identity";
+import { WeCareLogo } from "@/components/shared/wecare-logo";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/components/auth/auth-provider";
-import { env } from "@/lib/env";
 import {
   getAccountLinks,
   isNavigationActive,
@@ -52,28 +51,21 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="flex shrink-0 items-center rounded-control outline-none focus-visible:ring-3 focus-visible:ring-ring"
           onClick={closeMenu}
+          aria-label="WeCare home"
         >
-          <motion.span
-            whileHover={
-              shouldReduceMotion ? undefined : { rotate: 6, scale: 1.04 }
-            }
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"
-          >
-            <HeartPulse className="size-5" aria-hidden="true" />
-          </motion.span>
-          <span className="text-lg font-semibold tracking-tight">
-            {env.appName}
-          </span>
+          <WeCareLogo />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 xl:flex">
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-0.5 xl:flex"
+        >
           {primaryNavigation.map((item) => {
             const active = isNavigationActive(pathname, item.href);
 
@@ -83,16 +75,16 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
+                  "relative inline-flex h-11 items-center rounded-control px-3 text-sm font-medium transition-colors duration-200 ease-settle outline-none focus-visible:ring-3 focus-visible:ring-ring",
                   active
-                    ? "text-primary"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:bg-brand-50/70 hover:text-foreground"
                 )}
               >
                 {item.label}
                 {active ? (
                   <span
-                    className="absolute inset-x-2.5 -bottom-0.5 h-0.5 rounded-full bg-primary"
+                    className="absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-clay-500"
                     aria-hidden="true"
                   />
                 ) : null}
@@ -104,7 +96,7 @@ export function SiteHeader() {
         <div className="hidden items-center gap-2 xl:flex">
           {isPending ? (
             <div
-              className="h-9 w-32 animate-pulse rounded-full bg-muted"
+              className="h-11 w-36 animate-pulse rounded-control bg-muted"
               aria-hidden="true"
             />
           ) : user ? (
@@ -163,13 +155,10 @@ export function SiteHeader() {
                 : { opacity: 0, height: 0 }
             }
             transition={{ duration: 0.24, ease: "easeOut" }}
-            className="overflow-hidden border-t border-border/60 xl:hidden"
+            className="overflow-hidden border-t border-border bg-background xl:hidden"
           >
-            <div className="mx-auto flex max-h-[calc(100svh-4rem)] w-full max-w-7xl flex-col gap-1 overflow-y-auto px-4 py-4 sm:px-6">
-              <nav
-                aria-label="Mobile primary"
-                className="flex flex-col gap-1"
-              >
+            <div className="mx-auto flex max-h-[calc(100svh-4rem)] w-full max-w-7xl flex-col gap-1 overflow-y-auto px-4 py-5 sm:px-6">
+              <nav aria-label="Mobile primary" className="flex flex-col gap-1">
                 {primaryNavigation.map((item) => {
                   const active = isNavigationActive(pathname, item.href);
 
@@ -180,10 +169,10 @@ export function SiteHeader() {
                       onClick={closeMenu}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
+                        "flex min-h-11 items-center rounded-control px-3.5 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
                         active
-                          ? "bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300"
-                          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                          ? "bg-brand-50 text-brand-900"
+                          : "text-muted-foreground hover:bg-brand-50/70 hover:text-foreground"
                       )}
                     >
                       {item.label}
@@ -192,16 +181,16 @@ export function SiteHeader() {
                 })}
               </nav>
 
-              <div className="my-3 h-px bg-border" aria-hidden="true" />
+              <div className="my-4 h-px bg-border" aria-hidden="true" />
 
               {isPending ? (
                 <div className="flex flex-col gap-2 px-1" aria-hidden="true">
-                  <div className="h-14 w-full animate-pulse rounded-xl bg-muted" />
-                  <div className="h-9 w-full animate-pulse rounded-md bg-muted" />
+                  <div className="h-16 w-full animate-pulse rounded-panel bg-muted" />
+                  <div className="h-11 w-full animate-pulse rounded-control bg-muted" />
                 </div>
               ) : user ? (
-                <div className="flex flex-col gap-2">
-                  <div className="rounded-xl border border-border/70 bg-muted/30 p-3">
+                <div className="flex flex-col gap-3">
+                  <div className="rounded-panel border border-border bg-card p-3.5">
                     <UserIdentity user={user} />
                   </div>
 
@@ -214,7 +203,7 @@ export function SiteHeader() {
                           key={link.key}
                           href={link.href}
                           onClick={closeMenu}
-                          className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                          className="flex min-h-11 items-center gap-2.5 rounded-control px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-brand-50/70 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
                         >
                           <Icon className="size-4" aria-hidden="true" />
                           {link.label}
@@ -225,14 +214,17 @@ export function SiteHeader() {
 
                   <Button
                     variant="outline"
-                    className="mt-1 w-full justify-start text-destructive hover:text-destructive"
+                    className="mt-1 w-full justify-start text-destructive hover:border-destructive/30 hover:bg-destructive/5 hover:text-destructive"
                     disabled={isLoggingOut}
                     onClick={() => {
                       void handleLogout();
                     }}
                   >
                     {isLoggingOut ? (
-                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      <Loader2
+                        className="size-4 animate-spin"
+                        aria-hidden="true"
+                      />
                     ) : (
                       <LogOut className="size-4" aria-hidden="true" />
                     )}
@@ -240,7 +232,7 @@ export function SiteHeader() {
                   </Button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <Button asChild variant="outline" className="w-full">
                     <Link href="/login" onClick={closeMenu}>
                       <LogIn className="size-4" aria-hidden="true" />

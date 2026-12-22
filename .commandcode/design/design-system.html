@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WeCare Design System</title>
+    <link rel="stylesheet" href="../../src/app/globals.css" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: var(--font-sans, system-ui, sans-serif);
+        line-height: 1.5;
+      }
+      .page {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 48px 0 64px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: end;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      .eyebrow {
+        margin: 0 0 4px;
+        color: var(--muted-foreground);
+        font-family: var(--font-mono, monospace);
+        font-size: 0.75rem;
+      }
+      h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.02em; }
+      h1 { font-family: var(--font-display, Georgia, serif); font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 500; }
+      h2 { font-size: 1.125rem; }
+      h3 { font-size: 0.95rem; }
+      .meta { color: var(--muted-foreground); font-family: var(--font-mono, monospace); font-size: 0.75rem; text-align: right; }
+      section {
+        margin-top: 32px;
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-panel);
+        background: var(--card);
+        box-shadow: var(--shadow-lift);
+      }
+      .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 20px; }
+      .section-head p { margin: 0; color: var(--muted-foreground); font-size: 0.875rem; }
+      .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+      .swatch { border: 1px solid var(--border); border-radius: var(--radius-control); overflow: hidden; background: var(--background); }
+      .chip { height: 76px; }
+      .swatch-info { padding: 10px 12px; font-size: 0.75rem; }
+      .swatch-info strong { display: block; font-size: 0.8125rem; }
+      .swatch-info span { color: var(--muted-foreground); font-family: var(--font-mono, monospace); }
+      .type-grid { display: grid; gap: 16px; }
+      .type-row { display: grid; grid-template-columns: 140px 1fr; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+      .type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+      .type-label { color: var(--muted-foreground); font-family: var(--font-mono, monospace); font-size: 0.75rem; }
+      .display-sample { font-family: var(--font-display, Georgia, serif); font-weight: 500; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -0.02em; }
+      .h2-sample { font-size: 1.5rem; line-height: 1.2; }
+      .body-sample { max-width: 62ch; color: var(--muted-foreground); }
+      .mono-sample { font-family: var(--font-mono, monospace); font-size: 0.875rem; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 44px; padding: 0 20px; border-radius: var(--radius-control);
+        border: 1px solid transparent; font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+        transition: background-color 0.2s var(--ease-settle), border-color 0.2s var(--ease-settle), color 0.2s var(--ease-settle);
+      }
+      .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
+      .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+      .btn-primary:hover { background: var(--color-brand-800); }
+      .btn-outline { background: var(--card); border-color: var(--input); color: var(--foreground); }
+      .btn-outline:hover { border-color: var(--color-brand-300); background: var(--color-brand-50); }
+      .btn-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+      .btn-ghost { color: var(--foreground); }
+      .btn-ghost:hover { background: var(--color-brand-50); }
+      .btn-danger { background: var(--destructive); color: var(--color-brand-50); }
+      .btn-sm { min-height: 44px; padding: 0 16px; }
+      .btn-lg { min-height: 48px; padding: 0 24px; font-size: 0.95rem; }
+      .component-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+      .demo-panel { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--background); }
+      .demo-panel h3 { margin-bottom: 12px; }
+      .field { display: grid; gap: 6px; margin-bottom: 12px; }
+      .field label { font-size: 0.875rem; font-weight: 500; }
+      .field input, .field select {
+        height: 44px; padding: 0 12px; width: 100%; color: var(--foreground);
+        background: var(--card); border: 1px solid var(--input); border-radius: var(--radius-control);
+        font: inherit; font-size: 0.875rem;
+      }
+      .field input:focus-visible, .field select:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px var(--ring); }
+      .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--color-brand-200); border-radius: var(--radius-control); background: var(--color-brand-50); color: var(--color-brand-800); font-size: 0.75rem; font-weight: 600; }
+      .alert { display: flex; gap: 10px; padding: 12px 14px; border: 1px solid color-mix(in oklch, var(--destructive) 25%, transparent); border-radius: var(--radius-control); background: color-mix(in oklch, var(--destructive) 5%, var(--card)); color: var(--destructive); font-size: 0.875rem; }
+      .row-list { display: grid; gap: 12px; }
+      .row { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+      .row:last-child { border-bottom: 0; padding-bottom: 0; }
+      .row span:first-child { color: var(--muted-foreground); font-family: var(--font-mono, monospace); font-size: 0.75rem; }
+      .row code { font-family: var(--font-mono, monospace); font-size: 0.75rem; color: var(--muted-foreground); }
+      .dark-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 20px; border-radius: var(--radius-panel); background: var(--color-brand-950); color: var(--color-brand-50); }
+      .dark-strip p { margin: 0; color: color-mix(in oklch, var(--color-brand-50) 65%, transparent); font-size: 0.875rem; }
+      .swatch-dark { background: var(--color-brand-950); }
+      .swatch-primary { background: var(--primary); }
+      .swatch-clay { background: var(--color-clay-500); }
+      .swatch-paper { background: var(--background); }
+      .swatch-sage { background: var(--secondary); }
+      .swatch-card { background: var(--card); }
+      .swatch-destructive { background: var(--destructive); }
+      footer { margin-top: 24px; color: var(--muted-foreground); font-family: var(--font-mono, monospace); font-size: 0.75rem; }
+      @media (max-width: 640px) {
+        .type-row { grid-template-columns: 1fr; gap: 4px; }
+        header { flex-direction: column; align-items: start; }
+        .meta { text-align: left; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <div>
+          <p class="eyebrow">WeCare design system</p>
+          <h1>Warm care, clearly in view.</h1>
+        </div>
+        <div class="meta">
+          <div>Brand + Product</div>
+          <div>OKLCH tokens · Newsreader × Geist · Geist Mono</div>
+        </div>
+      </header>
+
+      <section>
+        <div class="section-head">
+          <h2>Color palette</h2>
+          <p>60% paper and ink, 30% evergreen, 10% clay.</p>
+        </div>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="chip swatch-paper"></div>
+            <div class="swatch-info"><strong>Background</strong><span>--background · #f6f3eb</span></div>
+          </div>
+          <div class="swatch">
+            <div class="chip swatch-card"></div>
+            <div class="swatch-info"><strong>Card</strong><span>--card · #fcfaf4</span></div>
+          </div>
+          <div class="swatch">
+            <div class="chip swatch-primary"></div>
+            <div class="swatch-info"><strong>Primary</strong><span>--primary · #074933</span></div>
+          </div>
+          <div class="swatch">
+            <div class="chip swatch-sage"></div>
+            <div class="swatch-info"><strong>Secondary</strong><span>--secondary · #deece2</span></div>
+          </div>
+          <div class="swatch">
+            <div class="chip swatch-clay"></div>
+            <div class="swatch-info"><strong>Clay accent</strong><span>--color-clay-500 · #d26b46</span></div>
+          </div>
+          <div class="swatch">
+            <div class="chip swatch-destructive"></div>
+            <div class="swatch-info"><strong>Destructive</strong><span>--destructive · #c22826</span></div>
+          </div>
+          <div class="swatch">
+            <div class="chip swatch-dark"></div>
+            <div class="swatch-info"><strong>Dark ink / footer</strong><span>--color-brand-950 · #04130c</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Typography</h2>
+          <p>Display for brand moments, Geist for product clarity, Geist Mono for metadata.</p>
+        </div>
+        <div class="type-grid">
+          <div class="type-row">
+            <span class="type-label">Display · Newsreader</span>
+            <div class="display-sample">Care that keeps up with life.</div>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Heading · Geist 600</span>
+            <div class="h2-sample">Your care, at a glance</div>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Body · Geist 400</span>
+            <p class="body-sample">Appointments, reminders, and care team conversations sit in one clear place, so the next step is always easy to find.</p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Metadata · Geist Mono</span>
+            <div class="mono-sample">03 areas · 44px control rhythm · 200ms settle</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Buttons and actions</h2>
+          <p>One dominant action per view. Solid 3px focus ring.</p>
+        </div>
+        <div class="button-row">
+          <button class="btn btn-primary">Create your account</button>
+          <button class="btn btn-outline">Find a specialist</button>
+          <button class="btn btn-secondary">Save draft</button>
+          <button class="btn btn-ghost">Cancel</button>
+          <button class="btn btn-danger">Logout</button>
+          <button class="btn btn-primary btn-sm">Small</button>
+          <button class="btn btn-primary btn-lg">Large action</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Components</h2>
+          <p>Flat bordered surfaces, 0.5rem controls, 1rem panels, no glass.</p>
+        </div>
+        <div class="component-grid">
+          <div class="demo-panel">
+            <h3>Form fields</h3>
+            <div class="field">
+              <label for="email-demo">Email</label>
+              <input id="email-demo" type="email" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="role-demo">Role</label>
+              <select id="role-demo">
+                <option>Patient</option>
+                <option>Doctor / Operator</option>
+              </select>
+            </div>
+            <div class="button-row">
+              <button class="btn btn-outline" type="button">Continue with Google</button>
+            </div>
+          </div>
+          <div class="demo-panel">
+            <h3>Status and feedback</h3>
+            <div class="badge">Patient</div>
+            <div class="badge" style="margin-top: 8px; border-color: var(--color-clay-200); background: var(--color-clay-50); color: var(--color-clay-800);">Next</div>
+            <div class="alert" role="alert" style="margin-top: 16px;">We couldn't verify your session. Try again or return to login.</div>
+          </div>
+          <div class="demo-panel">
+            <h3>Rows and dividers</h3>
+            <div class="row-list">
+              <div class="row"><span>01</span><div><strong>My Appointments</strong> · <code>Review upcoming visits</code></div></div>
+              <div class="row"><span>02</span><div><strong>Find Specialists</strong> · <code>Browse verified care teams</code></div></div>
+              <div class="row"><span>03</span><div><strong>Profile Settings</strong> · <code>Keep details current</code></div></div>
+            </div>
+          </div>
+          <div class="demo-panel">
+            <h3>Token reference</h3>
+            <div class="row-list">
+              <div class="row"><span>--radius-control</span><code>0.5rem</code></div>
+              <div class="row"><span>--radius-panel</span><code>1rem</code></div>
+              <div class="row"><span>--radius-stage</span><code>1.5rem</code></div>
+              <div class="row"><span>--ease-settle</span><code>cubic-bezier(0.22, 1, 0.36, 1)</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Dark surface</h2>
+          <p>Auth side panel, footer, and access note use the evergreen ink surface.</p>
+        </div>
+        <div class="dark-strip">
+          <div>
+            <h3 style="font-family: var(--font-display, Georgia, serif); font-size: 1.75rem; font-weight: 500;">One calm place for the next care step.</h3>
+            <p style="margin-top: 8px;">Private by design. Built for everyday care.</p>
+          </div>
+          <p>Primary actions stay in evergreen; clay carries only the active underline, the next-step status, and the WeCare mark dot.</p>
+        </div>
+      </section>
+
+      <footer>
+        WeCare Design System · Paper #f6f3eb · Evergreen #074933 · Clay #d26b46 · Newsreader + Geist + Geist Mono
+      </footer>
+    </main>
+  </body>
+</html>

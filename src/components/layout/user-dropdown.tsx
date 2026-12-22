@@ -50,22 +50,22 @@ export function UserDropdown({
         <button
           type="button"
           aria-label={`Open account menu for ${user.name}`}
-          className="group flex items-center gap-2 rounded-full border border-border/70 bg-background/60 py-1 pr-2.5 pl-1 transition-colors outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-accent"
+          className="group flex h-11 items-center gap-2 rounded-control border border-border bg-card pr-3 pl-1.5 transition-colors outline-hidden hover:border-brand-300 hover:bg-brand-50 focus-visible:ring-3 focus-visible:ring-ring data-[state=open]:border-brand-300 data-[state=open]:bg-brand-50"
         >
           <UserAvatar user={user} />
-          <span className="max-w-28 truncate text-sm font-medium">
+          <span className="max-w-28 truncate text-sm font-semibold">
             {user.name}
           </span>
           <RoleBadge role={user.role} />
           <ChevronDown
-            className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
+            className="size-4 text-muted-foreground transition-transform duration-200 ease-settle group-data-[state=open]:rotate-180"
             aria-hidden="true"
           />
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="p-2">
+      <DropdownMenuContent align="end" className="w-72">
+        <DropdownMenuLabel className="p-2.5">
           <UserIdentity user={user} />
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

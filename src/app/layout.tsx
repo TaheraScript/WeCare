@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -17,19 +17,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(env.appUrl),
   title: {
-    default: `${env.appName} — Care that stays close`,
+    default: `${env.appName} | Care coordination that keeps up with life`,
     template: `%s | ${env.appName}`,
   },
   description:
-    "WeCare brings appointments, medication reminders, and care team conversations into one calm, dependable space.",
+    "WeCare brings appointments, care team conversations, and everyday health routines into one clear, dependable workspace.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable}`}
+    >
       <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
         <AuthProvider>
           <SiteHeader />

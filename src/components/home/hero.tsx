@@ -4,159 +4,209 @@ import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarCheck2,
-  CheckCircle2,
-  HeartPulse,
+  CalendarDays,
+  Check,
   MessageCircle,
-  Sparkles,
+  Pill,
+  Stethoscope,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
-const careItems = [
+const EASE_SETTLE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const careBoardRows = [
   {
-    icon: CheckCircle2,
-    label: "Medication schedule",
-    detail: "2 of 2 taken today",
+    time: "08:00",
+    title: "Medication check-in",
+    detail: "Morning dose confirmed",
+    status: "Done",
+    tone: "done",
+    icon: Pill,
   },
   {
-    icon: CalendarCheck2,
-    label: "Next appointment",
-    detail: "Thursday, 10:30 AM",
+    time: "10:30",
+    title: "Dr. Patel · Cardiology",
+    detail: "Follow-up visit · Room 4B",
+    status: "Next",
+    tone: "next",
+    icon: Stethoscope,
   },
   {
+    time: "14:00",
+    title: "Care team update",
+    detail: "2 new messages from nursing",
+    status: "Open",
+    tone: "open",
     icon: MessageCircle,
-    label: "Care team",
-    detail: "3 new messages",
   },
-];
+] as const;
+
+const statusStyles: Record<(typeof careBoardRows)[number]["tone"], string> = {
+  done: "border-brand-200 bg-brand-50 text-brand-800",
+  next: "border-clay-200 bg-clay-50 text-clay-800",
+  open: "border-border bg-background text-muted-foreground",
+};
 
 export function Hero() {
   const shouldReduceMotion = useReducedMotion();
 
-  const fadeUp = (delay: number) => ({
-    initial: shouldReduceMotion ? false : { opacity: 0, y: 24 },
+  const entrance = (delay: number) => ({
+    initial: shouldReduceMotion ? false : { opacity: 0, y: 18 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: "easeOut" as const },
+    transition: { duration: 0.55, delay, ease: EASE_SETTLE },
   });
 
   return (
-    <section className="relative isolate overflow-hidden">
+    <section className="relative isolate overflow-hidden border-b border-border bg-background">
       <div
-        className="pointer-events-none absolute inset-0 -z-10"
+        className="bg-ledger-grid mask-fade-bottom pointer-events-none absolute inset-0 -z-10 opacity-60"
         aria-hidden="true"
-      >
-        <div className="absolute -top-32 left-1/2 size-96 -translate-x-1/2 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-800/20" />
-        <div className="absolute right-0 bottom-0 size-80 translate-x-1/4 translate-y-1/4 rounded-full bg-brand-100/60 blur-3xl dark:bg-brand-900/20" />
-      </div>
+      />
 
-      <div className="mx-auto grid w-full max-w-6xl gap-14 px-4 py-20 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:items-center md:py-28">
-        <div>
-          <motion.span
-            {...fadeUp(0)}
-            className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-200"
-          >
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            Care made simpler
-          </motion.span>
-
+      <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 pt-14 pb-16 sm:px-6 sm:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:pt-24 lg:pb-24">
+        <div className="max-w-2xl">
           <motion.h1
-            {...fadeUp(0.08)}
-            className="mt-6 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl"
+            {...entrance(0)}
+            className="font-display text-5xl font-medium tracking-tight text-balance text-foreground sm:text-6xl lg:text-7xl"
           >
-            Care that stays close to the people who matter.
+            Care that keeps up with life.
           </motion.h1>
 
           <motion.p
-            {...fadeUp(0.16)}
-            className="mt-6 max-w-xl text-base leading-7 text-pretty text-muted-foreground sm:text-lg"
+            {...entrance(0.08)}
+            className="mt-6 max-w-xl text-base leading-7 text-pretty text-muted-foreground sm:text-lg sm:leading-8"
           >
-            WeCare brings appointments, medication reminders, and care team
-            conversations into one calm, dependable space.
+            WeCare keeps appointments, medication reminders, and care team
+            conversations in one clear place, so the next step is always easy
+            to find.
           </motion.p>
 
-          <motion.div {...fadeUp(0.24)} className="mt-8 flex flex-wrap gap-3">
+          <motion.div
+            {...entrance(0.16)}
+            className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-4 sm:gap-x-5"
+          >
             <Button asChild size="lg">
-              <Link href="/#get-started">
-                Get started
+              <Link href="/register">
+                Create your account
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/#features">Explore features</Link>
-            </Button>
+            <Link
+              href="/login"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-sm font-semibold text-brand-800 underline-offset-4 transition-colors outline-none hover:text-clay-700 hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+            >
+              I already have an account
+              <ArrowRight
+                className="size-4 transition-transform duration-200 ease-settle group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </motion.div>
 
           <motion.div
-            {...fadeUp(0.32)}
-            className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground"
+            {...entrance(0.24)}
+            className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-xs font-medium text-muted-foreground"
           >
             <span className="inline-flex items-center gap-2">
-              <HeartPulse
-                className="size-4 text-brand-600"
-                aria-hidden="true"
-              />
-              Built for everyday care
+              <Check className="size-3.5 text-brand-700" aria-hidden="true" />
+              For patients
             </span>
-            <span>Private by design</span>
-            <span>Works on every device</span>
+            <span className="inline-flex items-center gap-2">
+              <Check className="size-3.5 text-brand-700" aria-hidden="true" />
+              For doctors and operators
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Check className="size-3.5 text-brand-700" aria-hidden="true" />
+              For care administrators
+            </span>
           </motion.div>
         </div>
 
-        <motion.div
+        <motion.aside
+          aria-label="Preview of a daily WeCare care board"
           initial={
-            shouldReduceMotion ? false : { opacity: 0, y: 28, scale: 0.98 }
+            shouldReduceMotion ? false : { opacity: 0, y: 22, scale: 0.99 }
           }
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+          transition={{ duration: 0.65, delay: 0.12, ease: EASE_SETTLE }}
+          className="w-full lg:justify-self-end"
         >
-          <Card className="ml-auto max-w-md shadow-xl shadow-brand-900/5">
-            <CardHeader>
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                  <HeartPulse className="size-5" aria-hidden="true" />
-                </div>
-                <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 dark:bg-brand-950 dark:text-brand-300">
-                  Today
+          <div className="overflow-hidden rounded-stage border border-brand-900/15 bg-card shadow-lift">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-control bg-brand-900 text-brand-50">
+                  <CalendarDays className="size-5" aria-hidden="true" />
                 </span>
+                <div>
+                  <p className="font-mono text-xs leading-4 text-muted-foreground">
+                    Care board · preview
+                  </p>
+                  <p className="text-sm font-semibold">
+                    Thursday, 22 December
+                  </p>
+                </div>
               </div>
-              <CardTitle className="mt-2 text-xl">Your care overview</CardTitle>
-              <CardDescription>
-                Everything important, right where you expect it.
-              </CardDescription>
-            </CardHeader>
+              <span className="inline-flex items-center gap-2 rounded-control border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-800">
+                <span
+                  className="size-1.5 rounded-full bg-clay-500"
+                  aria-hidden="true"
+                />
+                On track
+              </span>
+            </div>
 
-            <CardContent className="flex flex-col gap-3">
-              {careItems.map((item) => {
-                const Icon = item.icon;
+            <ul className="divide-y divide-border">
+              {careBoardRows.map((row) => {
+                const Icon = row.icon;
 
                 return (
-                  <div
-                    key={item.label}
-                    className="flex items-start gap-3 rounded-lg border border-border/70 bg-muted/40 p-3.5"
+                  <li
+                    key={row.title}
+                    className="grid grid-cols-[3.25rem_1fr_auto] items-start gap-3 px-5 py-4 sm:gap-4 sm:px-6"
                   >
-                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-background text-brand-600 shadow-xs">
-                      <Icon className="size-4" aria-hidden="true" />
+                    <span className="pt-1 font-mono text-xs text-muted-foreground">
+                      {row.time}
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{item.label}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {item.detail}
-                      </p>
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control border border-border bg-background text-brand-700">
+                        <Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">{row.title}</p>
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                          {row.detail}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                    <span
+                      className={cn(
+                        "mt-1 inline-flex rounded-control border px-2 py-0.5 text-xs font-medium",
+                        statusStyles[row.tone]
+                      )}
+                    >
+                      {row.status}
+                    </span>
+                  </li>
                 );
               })}
-            </CardContent>
-          </Card>
-        </motion.div>
+            </ul>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary/60 px-5 py-3.5 sm:px-6">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span
+                  className="size-2 rounded-full bg-brand-600"
+                  aria-hidden="true"
+                />
+                Care team synced 2 minutes ago
+              </div>
+              <span className="font-mono text-xs text-muted-foreground">
+                3 items today
+              </span>
+            </div>
+          </div>
+        </motion.aside>
       </div>
     </section>
   );

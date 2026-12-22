@@ -1,43 +1,41 @@
 import Link from "next/link";
-import { HeartPulse } from "lucide-react";
 
 import { XLogo } from "@/components/shared/x-logo";
+import { WeCareLogo } from "@/components/shared/wecare-logo";
 import { env } from "@/lib/env";
 import { footerQuickLinks } from "@/lib/navigation";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/60 bg-muted/20">
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_auto]">
-          <div className="flex max-w-sm flex-col gap-3">
+    <footer className="border-t border-brand-900 bg-brand-950 text-brand-50">
+      <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-16">
+        <div className="grid gap-10 border-b border-brand-50/15 pb-10 lg:grid-cols-[1.4fr_0.7fr_0.7fr]">
+          <div className="flex max-w-md flex-col gap-5">
             <Link
               href="/"
-              className="flex w-fit items-center gap-2.5 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="flex w-fit items-center rounded-control outline-none focus-visible:ring-3 focus-visible:ring-brand-50/80"
             >
-              <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                <HeartPulse className="size-5" aria-hidden="true" />
-              </span>
-              <span className="text-lg font-semibold tracking-tight">
-                {env.appName}
-              </span>
+              <WeCareLogo tone="inverse" />
             </Link>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Everyday care coordination for patients, families, and care
-              teams.
+            <p className="font-display text-3xl tracking-tight text-balance text-brand-50">
+              Care, in one clear place.
+            </p>
+            <p className="max-w-sm text-sm leading-6 text-brand-50/65">
+              Everyday care coordination for patients, families, care teams,
+              and operators.
             </p>
           </div>
 
           <div>
-            <h2 className="text-sm font-semibold tracking-tight">
-              Quick Links
+            <h2 className="font-mono text-xs font-medium tracking-wide text-brand-50/60">
+              Quick links
             </h2>
-            <nav aria-label="Footer" className="mt-4 flex flex-col gap-2.5">
+            <nav aria-label="Footer" className="mt-4 flex flex-col gap-1">
               {footerQuickLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="w-fit text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className="flex min-h-11 w-fit items-center rounded-control px-1 text-sm font-medium text-brand-50/80 outline-none transition-colors hover:text-clay-300 focus-visible:ring-3 focus-visible:ring-brand-50/80"
                 >
                   {link.label}
                 </Link>
@@ -45,28 +43,31 @@ export function SiteFooter() {
             </nav>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h2 className="text-sm font-semibold tracking-tight">
-              Stay Connected
+          <div className="flex flex-col gap-4">
+            <h2 className="font-mono text-xs font-medium tracking-wide text-brand-50/60">
+              Connect
             </h2>
             <a
               href="https://x.com"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Follow WeCare on X"
-              className="flex w-fit items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              aria-label={`Follow ${env.appName} on X`}
+              className="group flex min-h-11 w-fit items-center gap-3 rounded-control text-sm text-brand-50/80 transition-colors outline-none hover:text-clay-300 focus-visible:ring-3 focus-visible:ring-brand-50/80"
             >
-              <span className="flex size-9 items-center justify-center rounded-full border border-border/70 bg-background">
+              <span className="flex size-10 items-center justify-center rounded-control border border-brand-50/20 text-brand-50 transition-colors group-hover:border-clay-400 group-hover:text-clay-300">
                 <XLogo className="size-4" />
               </span>
-              <span>Follow us on X</span>
+              <span className="font-medium">Follow WeCare on X</span>
             </a>
+            <p className="max-w-xs text-xs leading-5 text-brand-50/65">
+              Product updates and care coordination notes.
+            </p>
           </div>
         </div>
 
-        <div className="mt-10 rounded-xl border border-brand-200/70 bg-brand-50/60 p-4 text-xs leading-6 text-muted-foreground dark:border-brand-900/60 dark:bg-brand-950/30">
+        <div className="mt-8 rounded-panel border border-brand-50/15 bg-brand-900/50 p-5 text-xs leading-6 text-brand-50/70">
           <p>
-            <span className="font-medium text-foreground">
+            <span className="font-medium text-brand-50">
               Health disclaimer:
             </span>{" "}
             WeCare provides general health information and care coordination
@@ -78,9 +79,9 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="mt-6 flex flex-col gap-2 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-2 text-xs text-brand-50/65 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 {env.appName}. All rights reserved.</p>
-          <p>Everyday care coordination, built with care.</p>
+          <p>Care coordination, built with care.</p>
         </div>
       </div>
     </footer>

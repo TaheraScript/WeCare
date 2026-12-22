@@ -12,11 +12,11 @@ const roleLabels: Record<UserRole, string> = {
 
 const roleBadgeStyles: Record<UserRole, string> = {
   patient:
-    "border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-300",
+    "border-brand-200 bg-brand-50 text-brand-800 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-300",
   operator:
-    "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300",
+    "border-clay-200 bg-clay-50 text-clay-800 dark:border-clay-800 dark:bg-clay-900/50 dark:text-clay-200",
   admin:
-    "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300",
+    "border-brand-800 bg-brand-900 text-brand-50 dark:border-brand-200 dark:bg-brand-100 dark:text-brand-900",
 };
 
 function getInitials(name: string, email: string): string {
@@ -43,9 +43,13 @@ export function UserAvatar({
   return (
     <Avatar className={cn("size-9", className)}>
       {user.image ? (
-        <AvatarImage src={user.image} alt={user.name} className="object-cover" />
+        <AvatarImage
+          src={user.image}
+          alt={user.name}
+          className="object-cover"
+        />
       ) : null}
-      <AvatarFallback className="bg-brand-50 font-semibold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+      <AvatarFallback className="bg-brand-100 font-semibold text-brand-800">
         {getInitials(user.name, user.email)}
       </AvatarFallback>
     </Avatar>
@@ -80,7 +84,9 @@ export function UserIdentity({
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
       <UserAvatar user={user} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm leading-tight font-medium">{user.name}</p>
+        <p className="truncate text-sm leading-tight font-semibold">
+          {user.name}
+        </p>
         <p className="truncate text-xs text-muted-foreground">{user.email}</p>
       </div>
       <RoleBadge role={user.role} />

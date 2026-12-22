@@ -21,7 +21,7 @@ export function PasswordInput({
     <div className="relative">
       <Input
         type={isVisible ? "text" : "password"}
-        className={cn("pr-10", className)}
+        className={cn("pr-12", className)}
         disabled={disabled}
         {...props}
       />
@@ -29,7 +29,7 @@ export function PasswordInput({
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
+        className="absolute top-1/2 right-0 -translate-y-1/2 text-muted-foreground hover:bg-transparent hover:text-foreground"
         disabled={disabled}
         aria-label={isVisible ? "Hide password" : "Show password"}
         aria-pressed={isVisible}
