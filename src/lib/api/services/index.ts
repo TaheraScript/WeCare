@@ -6,3 +6,4 @@ export { doctorsService } from "./doctors.service";
 export { healthService } from "./health.service";
 export { profileService } from "./profile.service";
 export { slotsService } from "./slots.service";
+export { supportService } from "./support.service";

@@ -115,6 +115,8 @@ Sizes: `default` `h-11 px-5`; `sm` `h-11 px-4`; `lg` `h-12 px-6`; `icon` `size-1
 - **Auth:** split frame with a solid evergreen panel, numbered highlights, paper form column, inline validation, loading labels, and visible error alerts.
 - **Product dashboards:** flat paper page, role identity chip, numbered workspace rows with dividers, one bordered next-action panel, and one dark access note. No uniform feature-card grid.
 - **Profile settings:** responsive two-column layout with an editable personal-information panel, read-only email field, ImgBB-backed profile photo uploader with preview and status messages, and a dark account-access panel showing role and status.
+- **About:** editorial vision and mission split panel, numbered advisory coverage list, honest partner-center onboarding state, and a clinical-standards ledger list.
+- **Contact:** support ticket form with validation and API feedback, hotline and emergency guidance panels, and an env-configured interactive map embed.
 - **Access states:** 403 state with a clear required role, own-dashboard link, home link, and logout; session-check loading uses a named status message; verification errors expose retry and login recovery.
 - **Navigation:** solid paper sticky header (no backdrop blur), clay active underline, rectangular account chip, shadcn dropdown menu with 44px rows, and Framer Motion mobile drawer with reduced-motion handling.
 

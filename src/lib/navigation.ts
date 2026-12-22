@@ -12,7 +12,11 @@ export const primaryNavigation = [
   { label: "AI Health Assistant", href: "/ai-assistant" },
 ] as const;
 
-export const footerQuickLinks = primaryNavigation;
+export const footerQuickLinks = [
+  ...primaryNavigation,
+  { label: "About WeCare", href: "/about" },
+  { label: "Contact and Support", href: "/contact" },
+] as const;
 
 export const accountRoutes = {
   appointments: "/appointments",

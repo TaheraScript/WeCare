@@ -279,6 +279,44 @@ export interface DepartmentsResponse {
   departments: Department[];
 }
 
+export type SupportTicketStatus =
+  | "open"
+  | "in_progress"
+  | "resolved"
+  | "closed";
+
+export type SupportTicketPriority = "low" | "medium" | "high";
+
+export interface SupportTicketCreateInput {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  priority?: SupportTicketPriority;
+}
+
+export interface SupportTicket {
+  id: string;
+  ticketNumber: string;
+  name: string | null;
+  email: string | null;
+  subject: string | null;
+  message: string | null;
+  status: SupportTicketStatus;
+  priority: SupportTicketPriority;
+  adminResponse: string | null;
+  response: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface SupportTicketResponse {
+  success: true;
+  message: string;
+  ticketId: string;
+  ticket: SupportTicket;
+}
+
 export interface DepartmentResponse {
   success: true;
   message?: string;
