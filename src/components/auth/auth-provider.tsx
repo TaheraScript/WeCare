@@ -1,0 +1,116 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+
+import type { UserRole } from "@/lib/api/models";
+import { clearAuthToken } from "@/lib/api/session";
+import { authClient, useSession } from "@/lib/auth-client";
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  role: UserRole;
+}
+
+interface RawSessionUser {
+  id?: string;
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+  role?: unknown;
+}
+
+export type LogoutDestination = "/" | "/login";
+
+interface AuthContextValue {
+  user: CurrentUser | null;
+  role: UserRole | null;
+  isAuthenticated: boolean;
+  isPending: boolean;
+  error: unknown;
+  refetch: () => Promise<void>;
+  logout: (redirectTo?: LogoutDestination) => Promise<void>;
+  isLoggingOut: boolean;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+function normalizeRole(role: unknown): UserRole {
+  if (role === "operator" || role === "admin") {
+    return role;
+  }
+
+  return "patient";
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const { data: session, isPending, error, refetch } = useSession();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const rawUser = session?.user as RawSessionUser | undefined;
+  const user: CurrentUser | null = rawUser?.id
+    ? {
+        id: rawUser.id,
+        name: rawUser.name?.trim() || rawUser.email?.trim() || "WeCare user",
+        email: rawUser.email?.trim() || "",
+        image: rawUser.image?.trim() || null,
+        role: normalizeRole(rawUser.role),
+      }
+    : null;
+
+  const logout = useCallback(
+    async (redirectTo: LogoutDestination = "/") => {
+      if (isLoggingOut) {
+        return;
+      }
+
+      setIsLoggingOut(true);
+
+      try {
+        await authClient.signOut().catch(() => undefined);
+        clearAuthToken();
+        await refetch().catch(() => undefined);
+      } finally {
+        setIsLoggingOut(false);
+      }
+
+      router.replace(redirectTo);
+      router.refresh();
+    },
+    [isLoggingOut, refetch, router]
+  );
+
+  const value: AuthContextValue = {
+    user,
+    role: user?.role ?? null,
+    isAuthenticated: user !== null,
+    isPending,
+    error,
+    refetch,
+    logout,
+    isLoggingOut,
+  };
+
+  return (
+    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider.");
+  }
+
+  return context;
+}

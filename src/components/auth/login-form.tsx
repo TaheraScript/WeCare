@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clearAuthToken } from "@/lib/api/session";
+import { getPostAuthRedirectPath } from "@/lib/auth-routes";
 import { signIn } from "@/lib/auth-client";
 import {
   getAuthErrorMessage,
@@ -62,11 +63,12 @@ export function LoginForm() {
     setPendingAction("email");
 
     try {
+      const redirectTo = getPostAuthRedirectPath("/dashboard");
       const result = await signIn.email({
         email: email.trim(),
         password,
         rememberMe: true,
-        callbackURL: "/dashboard",
+        callbackURL: redirectTo,
       });
 
       if (result.error) {
@@ -81,7 +83,7 @@ export function LoginForm() {
       }
 
       clearAuthToken();
-      router.replace("/dashboard");
+      router.replace(redirectTo);
       router.refresh();
     } catch (error) {
       setFormError(
@@ -100,9 +102,10 @@ export function LoginForm() {
     setPendingAction("google");
 
     try {
+      const redirectTo = getPostAuthRedirectPath("/dashboard");
       const result = await signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: redirectTo,
         errorCallbackURL: "/login",
       });
 

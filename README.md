@@ -114,3 +114,15 @@ async function loadProfile() {
 
 // request.status: "idle" | "loading" | "success" | "error"
 ```
+
+## Authentication & Route Protection
+
+- `AuthProvider` wraps the app in the root layout and keeps one BetterAuth `useSession` state across reloads and components.
+- Protected dashboards:
+  - `/patient/dashboard` — Patient role
+  - `/operator/dashboard` — Doctor / Operator role
+  - `/admin/dashboard` — Admin role
+  - `/dashboard` — redirects authenticated users to their role dashboard
+- Unauthenticated users are redirected to `/login?next=<path>`; after login they return to the requested page.
+- Authenticated users visiting another role's dashboard see a `403` access-denied state with a link back to their own dashboard.
+- Client-side guards are for navigation and UX only. WeCare-Server remains the final authorization boundary for API requests and actions.

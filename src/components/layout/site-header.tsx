@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   CalendarDays,
@@ -21,9 +21,7 @@ import {
 import { UserDropdown } from "@/components/layout/user-dropdown";
 import { UserIdentity } from "@/components/layout/user-identity";
 import { Button } from "@/components/ui/button";
-import { useCurrentUser } from "@/hooks/use-current-user";
-import { clearAuthToken } from "@/lib/api/session";
-import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/components/auth/auth-provider";
 import { env } from "@/lib/env";
 import {
   getAccountLinks,
@@ -41,28 +39,16 @@ const accountIcons: Record<AccountLinkKey, LucideIcon> = {
 
 export function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
-  const { user, isPending, refetch } = useCurrentUser();
+  const { user, isPending, logout, isLoggingOut } = useAuth();
   const accountLinks = user ? getAccountLinks(user.role) : [];
 
   const closeMenu = () => setIsMenuOpen(false);
 
   async function handleLogout() {
-    if (isLoggingOut) {
-      return;
-    }
-
-    setIsLoggingOut(true);
-    await authClient.signOut().catch(() => undefined);
-    clearAuthToken();
-    await refetch().catch(() => undefined);
-    setIsMenuOpen(false);
-    setIsLoggingOut(false);
-    router.push("/");
-    router.refresh();
+    closeMenu();
+    await logout("/");
   }
 
   return (

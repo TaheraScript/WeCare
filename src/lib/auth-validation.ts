@@ -204,6 +204,15 @@ interface AuthErrorLike {
   statusText?: unknown;
 }
 
+export function isUnauthorizedAuthError(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+
+  const record = error as { status?: unknown; statusCode?: unknown };
+  return record.status === 401 || record.statusCode === 401;
+}
+
 export function getAuthErrorMessage(
   error: unknown,
   fallback: string

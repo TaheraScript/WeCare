@@ -1,4 +1,8 @@
 import type { UserRole } from "@/lib/api/models";
+import {
+  getDashboardPathForRole,
+  type RoleDashboardPath,
+} from "@/lib/auth-routes";
 
 export const primaryNavigation = [
   { label: "Home", href: "/" },
@@ -11,7 +15,6 @@ export const primaryNavigation = [
 export const footerQuickLinks = primaryNavigation;
 
 export const accountRoutes = {
-  dashboard: "/dashboard",
   appointments: "/appointments",
   schedule: "/schedule",
   profile: "/profile",
@@ -19,19 +22,19 @@ export const accountRoutes = {
 
 export type AccountLinkKey = "dashboard" | "appointments" | "profile";
 
+export type AccountLinkHref =
+  | RoleDashboardPath
+  | typeof accountRoutes.appointments
+  | typeof accountRoutes.schedule
+  | typeof accountRoutes.profile;
+
 export interface AccountLinkItem {
   key: AccountLinkKey;
   label: string;
-  href:
-    | typeof accountRoutes.dashboard
-    | typeof accountRoutes.appointments
-    | typeof accountRoutes.schedule
-    | typeof accountRoutes.profile;
+  href: AccountLinkHref;
 }
 
-export function getAppointmentsLink(
-  role: UserRole
-): AccountLinkItem {
+export function getAppointmentsLink(role: UserRole): AccountLinkItem {
   if (role === "patient") {
     return {
       key: "appointments",
@@ -52,7 +55,7 @@ export function getAccountLinks(role: UserRole): AccountLinkItem[] {
     {
       key: "dashboard",
       label: "Dashboard",
-      href: accountRoutes.dashboard,
+      href: getDashboardPathForRole(role),
     },
     getAppointmentsLink(role),
     {

@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { clearAuthToken } from "@/lib/api/session";
+import { getPostAuthRedirectPath } from "@/lib/auth-routes";
 import { signIn, signUp } from "@/lib/auth-client";
 import {
   REGISTRATION_ROLES,
@@ -85,13 +86,14 @@ export function RegisterForm() {
     setPendingAction("email");
 
     try {
+      const redirectTo = getPostAuthRedirectPath("/dashboard");
       const payload = {
         name: name.trim(),
         email: email.trim(),
         password,
         role,
         image: imageUrl.trim() || undefined,
-        callbackURL: "/dashboard",
+        callbackURL: redirectTo,
       };
 
       const result = await signUp.email(payload);
@@ -108,7 +110,7 @@ export function RegisterForm() {
       }
 
       clearAuthToken();
-      router.replace("/dashboard");
+      router.replace(redirectTo);
       router.refresh();
     } catch (error) {
       setFormError(
@@ -130,10 +132,11 @@ export function RegisterForm() {
     setPendingAction("google");
 
     try {
+      const redirectTo = getPostAuthRedirectPath("/dashboard");
       const result = await signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
-        newUserCallbackURL: "/dashboard",
+        callbackURL: redirectTo,
+        newUserCallbackURL: redirectTo,
         errorCallbackURL: "/register",
       });
 
