@@ -61,6 +61,17 @@ function formatSlotDate(value: string): string {
   }).format(date);
 }
 
+type ConsultationModeFilter = "all" | "in_person" | "online";
+
+const CONSULTATION_MODE_OPTIONS: {
+  value: ConsultationModeFilter;
+  label: string;
+}[] = [
+  { value: "all", label: "All modes" },
+  { value: "in_person", label: "In person" },
+  { value: "online", label: "Online" },
+];
+
 function getConsultationModeLabel(mode: AppointmentSlot["consultationMode"]): string {
   return mode === "online" ? "Online visit" : "In person";
 }
@@ -107,6 +118,11 @@ export function BookingClient() {
 
   const [selectedSlotId, setSelectedSlotId] = useState("");
   const [reason, setReason] = useState("");
+  const [modeFilter, setModeFilter] =
+    useState<ConsultationModeFilter>("all");
+  const [formErrorTitle, setFormErrorTitle] = useState(
+    "Unable to book appointment"
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
   const [appointment, setAppointment] = useState<Appointment | null>(null);
@@ -120,9 +136,12 @@ export function BookingClient() {
 
   useEffect(() => {
     if (doctorId) {
-      void loadSlots({ doctor: doctorId });
+      void loadSlots({
+        doctor: doctorId,
+        consultationMode: modeFilter === "all" ? undefined : modeFilter,
+      });
     }
-  }, [doctorId, loadSlots]);
+  }, [doctorId, loadSlots, modeFilter]);
 
   const doctorLoading = doctorStatus === "idle" || doctorStatus === "loading";
   const slotsLoading = slotsStatus === "idle" || slotsStatus === "loading";
@@ -177,9 +196,17 @@ export function BookingClient() {
   const profileHref = `/specialists/${encodeURIComponent(doctor.id)}` as Route;
   const appointmentsHref = "/appointments" as Route;
 
+  function changeModeFilter(nextMode: ConsultationModeFilter) {
+    setModeFilter(nextMode);
+    setSelectedSlotId("");
+    setFormError(null);
+    setFormErrorTitle("Unable to book appointment");
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
+    setFormErrorTitle("Unable to book appointment");
 
     if (!selectedSlotId) {
       setFormError("Choose an available appointment time to continue.");
@@ -205,15 +232,40 @@ export function BookingClient() {
       });
 
       if (!result.success) {
-        setFormError(
-          result.error.message || "Unable to book this appointment."
+        const isConflict =
+          result.error.status === 409 ||
+          result.error.code === "CONFLICT" ||
+          /already booked|no longer available|slot is/i.test(
+            result.error.message
+          );
+
+        setFormErrorTitle(
+          isConflict
+            ? "Appointment time conflict"
+            : "Unable to book appointment"
         );
+        setFormError(
+          result.error.message ||
+            (isConflict
+              ? "This appointment time is no longer available. Choose another slot."
+              : "Unable to book this appointment.")
+        );
+
+        if (isConflict) {
+          setSelectedSlotId("");
+          void loadSlots({
+            doctor: doctorId,
+            consultationMode:
+              modeFilter === "all" ? undefined : modeFilter,
+          });
+        }
         return;
       }
 
       setAppointment(result.data);
       setBookedSlot(slot);
     } catch (error) {
+      setFormErrorTitle("Unable to book appointment");
       setFormError(
         error instanceof Error
           ? error.message
@@ -305,6 +357,38 @@ export function BookingClient() {
             </div>
           </div>
 
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h3 className="text-base font-semibold tracking-tight">
+                Available appointment times
+              </h3>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                Choose a time that works for you. Availability is confirmed by
+                WeCare-Server when you book.
+              </p>
+            </div>
+            <div
+              role="group"
+              aria-label="Consultation mode"
+              className="flex flex-wrap gap-1.5"
+            >
+              {CONSULTATION_MODE_OPTIONS.map((option) => (
+                <Button
+                  key={option.value}
+                  type="button"
+                  size="sm"
+                  variant={
+                    modeFilter === option.value ? "default" : "outline"
+                  }
+                  aria-pressed={modeFilter === option.value}
+                  onClick={() => changeModeFilter(option.value)}
+                >
+                  {option.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+
           {slotsLoading ? (
             <div
               role="status"
@@ -333,7 +417,11 @@ export function BookingClient() {
                 variant="outline"
                 className="mt-4"
                 onClick={() => {
-                  void loadSlots({ doctor: doctorId });
+                  void loadSlots({
+                    doctor: doctorId,
+                    consultationMode:
+                      modeFilter === "all" ? undefined : modeFilter,
+                  });
                 }}
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
@@ -343,12 +431,16 @@ export function BookingClient() {
           ) : availableSlots.length === 0 ? (
             <div className="mt-5 rounded-panel border border-dashed border-border bg-background px-5 py-10 text-center">
               <p className="font-medium">
-                No available appointment times are published yet.
+                {modeFilter === "all"
+                  ? "No available appointment times are published yet."
+                  : `No ${
+                      modeFilter === "online" ? "online" : "in-person"
+                    } appointment times are available for this specialist yet.`}
               </p>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
                 The care team has not published an available slot for this
-                specialist. Check back later or browse other verified
-                specialists.
+                filter. Try another consultation mode, check back later, or
+                browse other registered specialists.
               </p>
               <Button asChild variant="outline" className="mt-5">
                 <Link href="/specialists">Browse specialists</Link>
@@ -435,7 +527,10 @@ export function BookingClient() {
 
           {formError ? (
             <div id="booking-form-error" className="mt-5">
-              <FormAlert title="Unable to book appointment" message={formError} />
+              <FormAlert
+                title={formErrorTitle}
+                message={formError}
+              />
             </div>
           ) : null}
 
