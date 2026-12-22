@@ -9,6 +9,8 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
+import { toast } from "sonner";
+
 import type { UserRole } from "@/lib/api/models";
 import { clearAuthToken } from "@/lib/api/session";
 import { authClient, useSession } from "@/lib/auth-client";
@@ -85,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       router.replace(redirectTo);
       router.refresh();
+      toast.success("Signed out successfully");
     },
     [isLoggingOut, refetch, router]
   );

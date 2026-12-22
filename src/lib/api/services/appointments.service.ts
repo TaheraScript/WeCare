@@ -5,6 +5,7 @@ import type {
   AppointmentCreateInput,
   AppointmentResponse,
   AppointmentsResponse,
+  AppointmentStatusUpdateInput,
   AppointmentUpdateInput,
 } from "../models";
 import { mapApiResult } from "../result";
@@ -25,6 +26,28 @@ export const appointmentsService = {
     return mapApiResult(
       apiClient.get<AppointmentsResponse>("/appointments", options),
       (response) => response.appointments
+    );
+  },
+
+  queue(options?: ApiServiceOptions): Promise<ApiResult<Appointment[]>> {
+    return mapApiResult(
+      apiClient.get<AppointmentsResponse>("/appointments/queue", options),
+      (response) => response.appointments
+    );
+  },
+
+  updateStatus(
+    appointmentId: string,
+    input: AppointmentStatusUpdateInput,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<Appointment>> {
+    return mapApiResult(
+      apiClient.patch<AppointmentResponse>(
+        `/appointments/${encodeURIComponent(appointmentId)}/status`,
+        input,
+        options
+      ),
+      (response) => response.appointment
     );
   },
 

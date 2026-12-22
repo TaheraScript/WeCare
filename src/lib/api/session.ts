@@ -1,4 +1,3 @@
-import { getApiBaseUrl } from "./config";
 import { ApiError } from "./errors";
 
 export const SESSION_EXPIRED_EVENT = "wecare:session-expired";
@@ -51,7 +50,7 @@ async function fetchTokenFromServer(): Promise<string | null> {
   const timeoutId = setTimeout(() => controller.abort(), TOKEN_FETCH_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${getApiBaseUrl()}/auth/token`, {
+    const response = await fetch("/api/auth/token", {
       method: "GET",
       credentials: "include",
       headers: { Accept: "application/json" },

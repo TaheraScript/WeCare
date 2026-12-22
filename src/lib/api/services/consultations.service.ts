@@ -1,7 +1,10 @@
 import { apiClient } from "../client";
 import type {
+  ConsultationCreateInput,
   ConsultationNote,
+  ConsultationResponse,
   ConsultationsResponse,
+  ConsultationUpdateInput,
 } from "../models";
 import { mapApiResult } from "../result";
 import type { ApiResult, ApiServiceOptions } from "../types";
@@ -11,6 +14,35 @@ export const consultationsService = {
     return mapApiResult(
       apiClient.get<ConsultationsResponse>("/v1/consultations", options),
       (response) => response.consultations
+    );
+  },
+
+  create(
+    input: ConsultationCreateInput,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<ConsultationNote>> {
+    return mapApiResult(
+      apiClient.post<ConsultationResponse>(
+        "/v1/consultations",
+        input,
+        options
+      ),
+      (response) => response.consultation
+    );
+  },
+
+  update(
+    consultationId: string,
+    input: ConsultationUpdateInput,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<ConsultationNote>> {
+    return mapApiResult(
+      apiClient.patch<ConsultationResponse>(
+        `/v1/consultations/${encodeURIComponent(consultationId)}`,
+        input,
+        options
+      ),
+      (response) => response.consultation
     );
   },
 };

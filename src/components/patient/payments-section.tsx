@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   CheckCircle2,
   CircleAlert,
   CreditCard,
+  Download,
   Loader2,
   ReceiptText,
   RotateCcw,
@@ -105,6 +107,35 @@ export function PatientPaymentsSection() {
     setReceiptError(null);
   }
 
+  async function handleDownloadReceipt() {
+    if (!receipt) {
+      return;
+    }
+    const { jsPDF } = await import("jspdf");
+    const doc = new jsPDF();
+    let y = 20;
+    const addLine = (label: string, value: string) => {
+      doc.text(`${label}: ${value}`, 14, y);
+      y += 9;
+    };
+    doc.setFontSize(18);
+    doc.text("WeCare Payment Receipt", 14, y);
+    y += 12;
+    doc.setFontSize(11);
+    addLine("Receipt", receipt.receiptNumber);
+    addLine("Amount", `${receipt.amount} ${receipt.currency}`);
+    addLine("Status", receipt.status);
+    addLine("Method", (receipt.method ?? "unknown").replace("_", " "));
+    addLine("Paid", String(receipt.paidAt ?? receipt.paymentTimestamp ?? "Not listed"));
+    addLine("Patient", receipt.patient?.name ?? "Not listed");
+    addLine("Doctor", receipt.doctor?.name ?? "Not listed");
+    addLine("Department", receipt.department?.name ?? "Not listed");
+    addLine("Appointment", `${receipt.appointmentDate ?? "Not listed"} ${receipt.startTime ?? ""}`.trim());
+    addLine("Transaction", String(receipt.transactionReference ?? receipt.transactionId ?? "Not listed"));
+    addLine("Issued", receipt.issuedAt);
+    doc.save(`${receipt.receiptNumber}.pdf`);
+    toast.success("Receipt PDF downloaded.");
+  }
   return (
     <section
       aria-labelledby="patient-payments-heading"
@@ -300,7 +331,13 @@ export function PatientPaymentsSection() {
                     Issued {formatPatientDate(receipt.issuedAt)}
                   </p>
                 </div>
-                <PressedReceiptStatus status={receipt.status} />
+                <div className="flex items-center gap-2">
+                  <PressedReceiptStatus status={receipt.status} />
+                  <Button type="button" size="sm" variant="outline" onClick={() => void handleDownloadReceipt()}>
+                    <Download className="size-4" aria-hidden="true" />
+                    Download PDF
+                  </Button>
+                </div>
               </div>
 
               <dl className="mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">

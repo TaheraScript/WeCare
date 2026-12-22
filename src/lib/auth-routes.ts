@@ -3,9 +3,9 @@ import type { Route } from "next";
 import type { UserRole } from "@/lib/api/models";
 
 export const ROLE_DASHBOARD_PATHS = {
-  patient: "/patient/dashboard",
-  operator: "/operator/dashboard",
-  admin: "/admin/dashboard",
+  patient: "/dashboard/patient",
+  operator: "/dashboard/operator",
+  admin: "/dashboard/admin",
 } as const;
 
 export type RoleDashboardPath =

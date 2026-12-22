@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { Toaster } from "@/components/shared/toaster";
 import { SiteHeaderFallback } from "@/components/layout/site-header-fallback";
 import { env } from "@/lib/env";
 import "./globals.css";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <main className="flex-1">{children}</main>
           <SiteFooter />
+          <Toaster />
         </AuthProvider>
       </body>
     </html>

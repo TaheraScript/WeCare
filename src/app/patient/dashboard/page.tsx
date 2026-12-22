@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { RoleDashboard } from "@/components/dashboard/role-dashboard";
+import { PatientDashboard } from "@/components/patient/patient-dashboard";
 
 export const metadata: Metadata = { title: "Patient Dashboard" };
 
 export default function PatientDashboardPage() {
-  return <RoleDashboard role="patient" />;
+  return <PatientDashboard />;
 }

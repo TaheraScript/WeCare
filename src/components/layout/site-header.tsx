@@ -20,6 +20,7 @@ import {
 import { useAuth } from "@/components/auth/auth-provider";
 import { UserDropdown } from "@/components/layout/user-dropdown";
 import { UserIdentity } from "@/components/layout/user-identity";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { WeCareLogo } from "@/components/shared/wecare-logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -94,6 +95,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 xl:flex">
+          <ThemeToggle />
           {isPending ? (
             <div
               className="h-11 w-36 animate-pulse rounded-control bg-muted"
@@ -158,6 +160,10 @@ export function SiteHeader() {
             className="overflow-hidden border-t border-border bg-background xl:hidden"
           >
             <div className="mx-auto flex max-h-[calc(100svh-4rem)] w-full max-w-7xl flex-col gap-1 overflow-y-auto px-4 py-5 sm:px-6">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-muted-foreground">Appearance</span>
+                <ThemeToggle />
+              </div>
               <nav aria-label="Mobile primary" className="flex flex-col gap-1">
                 {primaryNavigation.map((item) => {
                   const active = isNavigationActive(pathname, item.href);

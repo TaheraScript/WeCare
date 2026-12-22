@@ -29,6 +29,23 @@ export const slotsService = {
     );
   },
 
+  listMine(
+    params: SlotListParams = {},
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<AppointmentSlot[]>> {
+    return mapApiResult(
+      apiClient.get<SlotsResponse>("/slots/me", {
+        ...options,
+        query: {
+          date: params.date,
+          status: params.status,
+          consultationMode: params.consultationMode,
+        },
+      }),
+      (response) => response.slots
+    );
+  },
+
   getById(
     slotId: string,
     options?: ApiServiceOptions

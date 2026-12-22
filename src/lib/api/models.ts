@@ -90,6 +90,10 @@ export interface AppointmentUpdateInput {
   status?: AppointmentStatus;
 }
 
+export interface AppointmentStatusUpdateInput {
+  status: AppointmentStatus;
+}
+
 export type SlotStatus = "available" | "booked" | "cancelled" | "blocked";
 
 export interface AppointmentSlot {
@@ -120,18 +124,20 @@ export interface AppointmentSlot {
 }
 
 export interface SlotCreateInput {
-  doctor: string;
   date: string;
   startTime: string;
   endTime: string;
+  consultationFee?: number;
+  consultationMode?: ConsultationMode;
   status?: SlotStatus;
 }
 
 export interface SlotUpdateInput {
-  doctor?: string;
   date?: string;
   startTime?: string;
   endTime?: string;
+  consultationFee?: number;
+  consultationMode?: ConsultationMode;
   status?: SlotStatus;
 }
 
@@ -587,6 +593,135 @@ export interface ConsultationsResponse {
   count: number;
   consultations: ConsultationNote[];
   consultationNotes: ConsultationNote[];
+}
+
+export interface ConsultationCreateInput {
+  appointmentId: string;
+  chiefComplaint?: string | null;
+  diagnosis: string;
+  notes: string;
+  followUpDate?: string | null;
+}
+
+export interface ConsultationUpdateInput {
+  chiefComplaint?: string | null;
+  diagnosis?: string;
+  notes?: string;
+  followUpDate?: string | null;
+}
+
+export interface ConsultationResponse {
+  success: true;
+  message?: string;
+  consultation: ConsultationNote;
+  consultationNote: ConsultationNote;
+}
+
+export interface MedicationInput {
+  name: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  instructions?: string | null;
+}
+
+export interface PrescriptionCreateInput {
+  appointmentId: string;
+  medications: MedicationInput[];
+  notes?: string | null;
+}
+
+export interface PrescriptionUpdateInput {
+  medications?: MedicationInput[];
+  notes?: string | null;
+}
+
+export interface PrescriptionResponse {
+  success: true;
+  message?: string;
+  prescription: Prescription;
+}
+
+export interface PatientSummary {
+  id: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  gender: Gender | null;
+  dateOfBirth: string | null;
+  address: string | null;
+  image: string | null;
+}
+
+export interface SymptomLog {
+  appointmentId?: string | null;
+  consultationId?: string | null;
+  source: "appointment" | "consultation";
+  symptoms: string | null;
+  status?: AppointmentStatus | string | null;
+  diagnosis?: string | null;
+  createdAt: string | null;
+}
+
+export interface PatientHistoryResponse {
+  success: true;
+  patient: PatientSummary;
+  appointments: Appointment[];
+  consultations: ConsultationNote[];
+  consultationNotes: ConsultationNote[];
+  prescriptions: Prescription[];
+  symptomLogs: SymptomLog[];
+}
+
+export interface OperatorMonthlyAppointmentVolume {
+  year: number;
+  month: number;
+  monthKey: string;
+  totalAppointments: number;
+  total?: number;
+  pending: number;
+  confirmed: number;
+  inProgress: number;
+  completed: number;
+  cancelled: number;
+}
+
+export interface OperatorRatingStats {
+  doctorId: string;
+  averageRating: number;
+  ratingCount: number;
+}
+
+export interface OperatorAnalytics {
+  doctorId: string;
+  doctor: {
+    id: string;
+    name: string | null;
+    specialization: string | null;
+    location: string | null;
+    consultationFee: number | null;
+  };
+  totalRevenue: number;
+  paidTransactions: number;
+  totalAppointments: number;
+  monthlyAppointmentVolume: OperatorMonthlyAppointmentVolume[];
+  ratingsByDoctor: OperatorRatingStats[];
+  averageRating: number;
+  generatedAt: string;
+}
+
+export interface OperatorAnalyticsResponse {
+  success: true;
+  doctorId: string;
+  doctor: OperatorAnalytics["doctor"];
+  totalRevenue: number;
+  paidTransactions: number;
+  totalAppointments: number;
+  monthlyAppointmentVolume: OperatorMonthlyAppointmentVolume[];
+  monthlyAppointments: OperatorMonthlyAppointmentVolume[];
+  ratingsByDoctor: OperatorRatingStats[];
+  averageRating: number;
+  generatedAt: string;
 }
 
 export interface DepartmentResponse {
