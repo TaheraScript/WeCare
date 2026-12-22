@@ -1,9 +1,12 @@
 export { adminService } from "./admin.service";
 export { appointmentsService } from "./appointments.service";
 export { authService } from "./auth.service";
+export { consultationsService } from "./consultations.service";
 export { departmentsService } from "./departments.service";
 export { doctorsService } from "./doctors.service";
 export { healthService } from "./health.service";
+export { paymentsService } from "./payments.service";
+export { prescriptionsService } from "./prescriptions.service";
 export { profileService } from "./profile.service";
 export { slotsService } from "./slots.service";
 export { specialtiesService } from "./specialties.service";

@@ -80,6 +80,10 @@ export interface AppointmentCreateInput {
   reason?: string;
 }
 
+export interface AppointmentCancelInput {
+  cancellationReason?: string;
+}
+
 export interface AppointmentUpdateInput {
   reason?: string;
   cancellationReason?: string;
@@ -407,6 +411,182 @@ export interface SupportTicketResponse {
   message: string;
   ticketId: string;
   ticket: SupportTicket;
+}
+
+export type PaymentStatus =
+  | "pending"
+  | "paid"
+  | "failed"
+  | "refunded"
+  | "cancelled";
+
+export type PaymentMethod =
+  | "card"
+  | "cash"
+  | "bank_transfer"
+  | "mobile_wallet"
+  | "other";
+
+export interface PaymentAppointmentDetails {
+  id: string | null;
+  status: string | null;
+  date: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  consultationMode: ConsultationMode | null;
+  consultationFee: number | null;
+  reason: string | null;
+  doctor: {
+    id: string | null;
+    name: string | null;
+    specialization: string | null;
+    location: string | null;
+  } | null;
+  department: {
+    id: string | null;
+    name: string | null;
+  } | null;
+}
+
+export interface Payment {
+  id: string;
+  appointment: string | null;
+  appointmentId: string | null;
+  patient: string | null;
+  patientId: string | null;
+  doctorId: string | null;
+  bookingReference: string | null;
+  amount: number;
+  currency: string;
+  method: PaymentMethod | null;
+  status: PaymentStatus;
+  transactionReference: string | null;
+  transactionId: string | null;
+  sessionId: string | null;
+  stripeSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  checkoutUrl: string | null;
+  paidAt: string | null;
+  failedAt: string | null;
+  cancelledAt: string | null;
+  paymentTimestamp: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  appointmentDetails: PaymentAppointmentDetails | null;
+  appointmentDate: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  consultationMode: ConsultationMode | null;
+  appointmentStatus: string | null;
+  patientDetails: {
+    id: string | null;
+    name: string | null;
+    email: string | null;
+    phone: string | null;
+  } | null;
+  receiptAvailable: boolean;
+}
+
+export interface PaymentsResponse {
+  success: true;
+  count: number;
+  payments: Payment[];
+  paymentHistory: Payment[];
+}
+
+export interface PaymentReceipt {
+  receiptNumber: string;
+  paymentId: string;
+  appointmentId: string | null;
+  bookingReference: string | null;
+  transactionReference: string | null;
+  transactionId: string | null;
+  stripeSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  amount: number;
+  currency: string;
+  method: PaymentMethod | null;
+  status: PaymentStatus;
+  paidAt: string | null;
+  paymentTimestamp: string | null;
+  patientId: string | null;
+  patient: {
+    id: string | null;
+    name: string | null;
+    email: string | null;
+    phone: string | null;
+  } | null;
+  doctorId: string | null;
+  doctor: {
+    id: string | null;
+    name: string | null;
+    specialization: string | null;
+    location: string | null;
+  } | null;
+  department: {
+    id: string | null;
+    name: string | null;
+  } | null;
+  appointment: PaymentAppointmentDetails | null;
+  appointmentDate: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  consultationMode: ConsultationMode | null;
+  issuedAt: string;
+}
+
+export interface PaymentReceiptResponse {
+  success: true;
+  message: string;
+  receipt: PaymentReceipt;
+  payment: Payment;
+}
+
+export interface PrescriptionMedication {
+  name: string | null;
+  dosage: string | null;
+  frequency: string | null;
+  duration: string | null;
+  instructions: string | null;
+}
+
+export interface Prescription {
+  id: string;
+  appointment: string | null;
+  patient: string | null;
+  doctor: string | null;
+  medications: PrescriptionMedication[];
+  medicines: PrescriptionMedication[];
+  notes: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface PrescriptionsResponse {
+  success: true;
+  count: number;
+  prescriptions: Prescription[];
+}
+
+export interface ConsultationNote {
+  id: string;
+  appointment: string | null;
+  patient: string | null;
+  doctor: string | null;
+  chiefComplaint: string | null;
+  symptoms: string | null;
+  diagnosis: string | null;
+  notes: string | null;
+  followUpDate: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface ConsultationsResponse {
+  success: true;
+  count: number;
+  consultations: ConsultationNote[];
+  consultationNotes: ConsultationNote[];
 }
 
 export interface DepartmentResponse {

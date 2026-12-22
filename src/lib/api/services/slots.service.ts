@@ -29,6 +29,19 @@ export const slotsService = {
     );
   },
 
+  getById(
+    slotId: string,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<AppointmentSlot>> {
+    return mapApiResult(
+      apiClient.get<SlotResponse>(
+        `/slots/${encodeURIComponent(slotId)}`,
+        options
+      ),
+      (response) => response.slot
+    );
+  },
+
   create(
     input: SlotCreateInput,
     options?: ApiServiceOptions

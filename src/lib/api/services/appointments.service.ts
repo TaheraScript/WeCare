@@ -1,6 +1,7 @@
 import { apiClient } from "../client";
 import type {
   Appointment,
+  AppointmentCancelInput,
   AppointmentCreateInput,
   AppointmentResponse,
   AppointmentsResponse,
@@ -24,6 +25,21 @@ export const appointmentsService = {
     return mapApiResult(
       apiClient.get<AppointmentsResponse>("/appointments", options),
       (response) => response.appointments
+    );
+  },
+
+  cancel(
+    appointmentId: string,
+    input: AppointmentCancelInput = {},
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<Appointment>> {
+    return mapApiResult(
+      apiClient.patch<AppointmentResponse>(
+        `/appointments/${encodeURIComponent(appointmentId)}/cancel`,
+        input,
+        options
+      ),
+      (response) => response.appointment
     );
   },
 
