@@ -54,8 +54,11 @@ export interface ProfileImageUploadResult {
 export type AppointmentStatus =
   | "pending"
   | "confirmed"
+  | "in_progress"
   | "completed"
   | "cancelled";
+
+export type ConsultationMode = "in_person" | "online";
 
 export interface Appointment {
   _id: string;
@@ -64,10 +67,17 @@ export interface Appointment {
   department: string;
   slot: string;
   status: AppointmentStatus;
+  consultationMode?: ConsultationMode;
+  consultationFee?: number;
   reason?: string | null;
   cancellationReason?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AppointmentCreateInput {
+  slotId: string;
+  reason?: string;
 }
 
 export interface AppointmentUpdateInput {
@@ -79,11 +89,27 @@ export interface AppointmentUpdateInput {
 export type SlotStatus = "available" | "booked" | "cancelled" | "blocked";
 
 export interface AppointmentSlot {
-  _id: string;
+  id: string;
+  _id?: string;
   doctor: string;
+  doctorId?: string | null;
+  doctorProfile?: {
+    id: string;
+    userId: string | null;
+    name: string | null;
+    image: string | null;
+    specialization: string | null;
+    specialty: string | null;
+    location: string | null;
+    consultationFee: number | null;
+    verificationStatus: DoctorVerificationStatus | null;
+    isVerified: boolean;
+  } | null;
   date: string;
   startTime: string;
   endTime: string;
+  consultationFee?: number | null;
+  consultationMode?: ConsultationMode;
   status: SlotStatus;
   createdAt: string;
   updatedAt: string;
@@ -109,6 +135,7 @@ export interface SlotListParams {
   doctor?: string;
   date?: string;
   status?: SlotStatus;
+  consultationMode?: ConsultationMode;
 }
 
 export type DoctorVerificationStatus = "pending" | "verified" | "rejected";
@@ -136,6 +163,13 @@ export interface Doctor {
   consultationFee: number;
   location: string | null;
   bio: string | null;
+  medicalConditions?: string[];
+  conditions?: string[];
+  licenseNumber?: string | null;
+  licenseDocumentUrl?: string | null;
+  licenseUrl?: string | null;
+  certificateUrl?: string | null;
+  verificationNote?: string | null;
   isAvailable: boolean;
   verificationStatus: DoctorVerificationStatus;
   isVerified: boolean;
@@ -187,12 +221,18 @@ export interface DoctorListParams {
   departmentId?: string;
   specialty?: string;
   specialization?: string;
+  condition?: string;
   location?: string;
   search?: string;
+  minFee?: number;
+  maxFee?: number;
   verified?: boolean;
   featured?: boolean;
   available?: boolean;
   isAvailable?: boolean;
+  sortBy?: string;
+  order?: "asc" | "desc";
+  page?: number;
   limit?: number;
 }
 
@@ -219,6 +259,26 @@ export interface DepartmentUpdateInput {
   name?: string;
   description?: string | null;
   isActive?: boolean;
+}
+
+export interface Specialty {
+  id: string;
+  name: string | null;
+  description: string | null;
+  department: {
+    id: string;
+    name: string | null;
+  } | null;
+  departmentId: string | null;
+  isActive: boolean;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface SpecialtiesResponse {
+  success: true;
+  count: number;
+  specialties: Specialty[];
 }
 
 export type HealthResponse = HealthStatus;
@@ -248,6 +308,7 @@ export interface AppointmentsResponse {
 
 export interface AppointmentResponse {
   success: true;
+  message?: string;
   appointment: Appointment;
 }
 
@@ -264,6 +325,37 @@ export interface SlotResponse {
 export interface DoctorsResponse {
   success: true;
   count: number;
+  doctors: Doctor[];
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  skip: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export interface DoctorsListResponse {
+  success: true;
+  count: number;
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  pagination: PaginationMeta;
+  doctors: Doctor[];
+}
+
+export interface PaginatedDoctors {
+  count: number;
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  pagination: PaginationMeta;
   doctors: Doctor[];
 }
 

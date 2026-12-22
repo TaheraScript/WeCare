@@ -1,6 +1,7 @@
 import { apiClient } from "../client";
 import type {
   Appointment,
+  AppointmentCreateInput,
   AppointmentResponse,
   AppointmentsResponse,
   AppointmentUpdateInput,
@@ -9,6 +10,16 @@ import { mapApiResult } from "../result";
 import type { ApiResult, ApiServiceOptions } from "../types";
 
 export const appointmentsService = {
+  book(
+    input: AppointmentCreateInput,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<Appointment>> {
+    return mapApiResult(
+      apiClient.post<AppointmentResponse>("/appointments", input, options),
+      (response) => response.appointment
+    );
+  },
+
   list(options?: ApiServiceOptions): Promise<ApiResult<Appointment[]>> {
     return mapApiResult(
       apiClient.get<AppointmentsResponse>("/appointments", options),

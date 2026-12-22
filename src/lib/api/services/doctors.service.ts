@@ -5,12 +5,36 @@ import type {
   DoctorProfileCreateInput,
   DoctorProfileUpdateInput,
   DoctorResponse,
+  DoctorsListResponse,
   DoctorsResponse,
   DoctorVerificationInput,
   FeaturedDoctorParams,
+  PaginatedDoctors,
 } from "../models";
 import { mapApiResult } from "../result";
 import type { ApiResult, ApiServiceOptions } from "../types";
+
+function buildListQuery(params: DoctorListParams) {
+  return {
+    department: params.department,
+    departmentId: params.departmentId,
+    specialty: params.specialty,
+    specialization: params.specialization,
+    condition: params.condition,
+    location: params.location,
+    search: params.search,
+    minFee: params.minFee,
+    maxFee: params.maxFee,
+    verified: params.verified,
+    featured: params.featured,
+    available: params.available,
+    isAvailable: params.isAvailable,
+    sortBy: params.sortBy,
+    order: params.order,
+    page: params.page,
+    limit: params.limit,
+  };
+}
 
 export const doctorsService = {
   list(
@@ -21,21 +45,31 @@ export const doctorsService = {
       apiClient.get<DoctorsResponse>("/v1/doctors", {
         auth: false,
         ...options,
-        query: {
-          department: params.department,
-          departmentId: params.departmentId,
-          specialty: params.specialty,
-          specialization: params.specialization,
-          location: params.location,
-          search: params.search,
-          verified: params.verified,
-          featured: params.featured,
-          available: params.available,
-          isAvailable: params.isAvailable,
-          limit: params.limit,
-        },
+        query: buildListQuery(params),
       }),
       (response) => response.doctors
+    );
+  },
+
+  listPaginated(
+    params: DoctorListParams = {},
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<PaginatedDoctors>> {
+    return mapApiResult(
+      apiClient.get<DoctorsListResponse>("/v1/doctors", {
+        auth: false,
+        ...options,
+        query: buildListQuery(params),
+      }),
+      (response) => ({
+        count: response.count,
+        page: response.page,
+        limit: response.limit,
+        total: response.total,
+        totalPages: response.totalPages,
+        pagination: response.pagination,
+        doctors: response.doctors,
+      })
     );
   },
 

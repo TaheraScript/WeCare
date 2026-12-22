@@ -22,6 +22,7 @@ export const slotsService = {
           doctor: params.doctor,
           date: params.date,
           status: params.status,
+          consultationMode: params.consultationMode,
         },
       }),
       (response) => response.slots

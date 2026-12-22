@@ -111,7 +111,8 @@ Sizes: `default` `h-11 px-5`; `sm` `h-11 px-4`; `lg` `h-12 px-6`; `icon` `size-1
 ## States and Surfaces
 
 - **Brand landing:** asymmetric animated hero with specialty and city search, dark brand search overview panel, real API-backed featured verified specialists, six-department directory grid, dark four-step care path, live trust metrics banner, and an API-backed specialist testimonial slider.
-- **Specialist directory:** functional specialty and city filters mirrored in the URL, real verified doctor cards with loading, error, retry, empty, and filtered-result states.
+- **Specialist directory:** URL-synced search, specialty, medical condition, department, location, fee-range, verification, and sorting filters with backend pagination, real verification-status doctor cards, loading/error/retry/empty states, and links to detail and booking.
+- **Specialist detail and booking:** profile detail panel with verification status, credentials, conditions, and availability, plus a patient-only booking view using live slots, consultation mode/fee, reason field, and confirmation feedback.
 - **Auth:** split frame with a solid evergreen panel, numbered highlights, paper form column, inline validation, loading labels, and visible error alerts.
 - **Product dashboards:** flat paper page, role identity chip, numbered workspace rows with dividers, one bordered next-action panel, and one dark access note. No uniform feature-card grid.
 - **Profile settings:** responsive two-column layout with an editable personal-information panel, read-only email field, ImgBB-backed profile photo uploader with preview and status messages, and a dark account-access panel showing role and status.

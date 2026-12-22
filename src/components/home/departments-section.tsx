@@ -56,7 +56,7 @@ export function DepartmentsSection() {
               <li key={department.slug} className="bg-card">
                 <Link
                   href={buildSpecialistSearchHref({
-                    specialty: department.name,
+                    department: department.name,
                   })}
                   className="group flex h-full flex-col gap-4 p-5 outline-none transition-colors hover:bg-brand-50/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
                 >
