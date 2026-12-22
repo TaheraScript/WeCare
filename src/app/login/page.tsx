@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = { title: "Login" };
 
 export default function LoginPage() {
   return (
-    <PagePlaceholder
-      title="Login"
-      description="Sign in to your WeCare account to manage appointments, your profile, and your care team."
-    />
+    <AuthShell
+      eyebrow="Welcome back"
+      title="Login to WeCare"
+      description="Sign in with your email and password, or continue with Google."
+    >
+      <LoginForm />
+    </AuthShell>
   );
 }

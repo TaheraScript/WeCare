@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = { title: "Register" };
 
 export default function RegisterPage() {
   return (
-    <PagePlaceholder
-      title="Register"
-      description="Create your WeCare account to connect with specialists and coordinate your care in one place."
-    />
+    <AuthShell
+      eyebrow="Join WeCare"
+      title="Create your account"
+      description="Register as a patient or a doctor / operator, or continue with Google."
+    >
+      <RegisterForm />
+    </AuthShell>
   );
 }

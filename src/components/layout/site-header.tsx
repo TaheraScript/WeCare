@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -45,12 +45,12 @@ export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
-  const { user, isPending } = useCurrentUser();
+  const { user, isPending, refetch } = useCurrentUser();
   const accountLinks = user ? getAccountLinks(user.role) : [];
 
   const closeMenu = () => setIsMenuOpen(false);
 
-  const handleLogout = useCallback(async () => {
+  async function handleLogout() {
     if (isLoggingOut) {
       return;
     }
@@ -58,11 +58,12 @@ export function SiteHeader() {
     setIsLoggingOut(true);
     await authClient.signOut().catch(() => undefined);
     clearAuthToken();
+    await refetch().catch(() => undefined);
     setIsMenuOpen(false);
     setIsLoggingOut(false);
     router.push("/");
     router.refresh();
-  }, [isLoggingOut, router]);
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">

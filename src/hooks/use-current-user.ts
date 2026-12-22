@@ -1,7 +1,7 @@
 "use client";
 
 import type { UserRole } from "@/lib/api/models";
-import { authClient } from "@/lib/auth-client";
+import { useSession } from "@/lib/auth-client";
 
 export interface CurrentUser {
   id: string;
@@ -28,7 +28,7 @@ function normalizeRole(role: unknown): UserRole {
 }
 
 export function useCurrentUser() {
-  const { data: session, isPending, error, refetch } = authClient.useSession();
+  const { data: session, isPending, error, refetch } = useSession();
   const rawUser = session?.user as RawSessionUser | undefined;
   const user: CurrentUser | null = rawUser?.id
     ? {
