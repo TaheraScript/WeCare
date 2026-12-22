@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { env } from "@/lib/env";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,18 +17,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.appUrl),
   title: {
-    default: "WeCare",
-    template: "%s | WeCare",
+    default: `${env.appName} — Care that stays close`,
+    template: `%s | ${env.appName}`,
   },
-  description: "WeCare healthcare platform.",
+  description:
+    "WeCare brings appointments, medication reminders, and care team conversations into one calm, dependable space.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        {children}
+      <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
+        <SiteHeader />
+        <main className="flex-1">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );
