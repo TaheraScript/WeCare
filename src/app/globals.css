@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
   --radius: 0.625rem;
   --background: oklch(0.965 0.012 92);
   --foreground: oklch(0.205 0.018 160);
@@ -39,6 +40,29 @@
 }
 
 .dark {
+  color-scheme: dark;
+
+  --theme-brand-soft: oklch(0.235 0.035 160);
+  --theme-brand-soft-strong: oklch(0.285 0.045 160);
+  --theme-brand-line: oklch(0.38 0.045 160);
+  --theme-brand-line-strong: oklch(0.55 0.07 160);
+  --theme-brand-text: oklch(0.86 0.075 160);
+  --theme-brand-text-strong: oklch(0.92 0.045 158);
+  --theme-brand-accent: oklch(0.78 0.08 160);
+  --theme-brand-bright: oklch(0.68 0.09 160);
+  --theme-brand-panel: oklch(0.12 0.018 162);
+  --theme-clay-soft: oklch(0.265 0.032 45);
+  --theme-clay-line: oklch(0.4 0.045 45);
+  --theme-clay-text: oklch(0.88 0.07 55);
+  --theme-clay-text-strong: oklch(0.92 0.045 55);
+  --theme-clay-accent: oklch(0.8 0.09 52);
+  --theme-clay-bright: oklch(0.72 0.12 48);
+
+  --shadow-lift: 0 1px 2px 0 oklch(0 0 0 / 0.4),
+    0 24px 48px -32px oklch(0 0 0 / 0.65);
+  --shadow-pop: 0 1px 2px 0 oklch(0 0 0 / 0.4),
+    0 12px 24px -16px oklch(0 0 0 / 0.55);
+
   --background: oklch(0.16 0.012 162);
   --foreground: oklch(0.955 0.01 92);
   --card: oklch(0.21 0.015 162);
@@ -189,4 +213,180 @@
     -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 90%);
     mask-image: linear-gradient(to bottom, black 0%, transparent 90%);
   }
+}
+
+.dark .bg-ledger-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--color-brand-100) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--color-brand-100) 7%, transparent) 1px,
+      transparent 1px
+    );
+}
+
+.dark ::selection {
+  background-color: var(--color-clay-400);
+  color: var(--color-brand-950);
+}
+
+/* Dark mode adaptations for custom utility classes that use the brand/clay scales. */
+.dark .bg-brand-50,
+.dark .hover\:bg-brand-50:hover,
+.dark .focus\:bg-brand-50:focus,
+.dark .data-\[state\=open\]\:bg-brand-50[data-state="open"] {
+  background-color: var(--theme-brand-soft);
+}
+
+.dark .bg-brand-50\/60,
+.dark .bg-brand-50\/70 {
+  background-color: color-mix(
+    in oklch,
+    var(--theme-brand-soft) 65%,
+    transparent
+  );
+}
+
+.dark .hover\:bg-brand-50\/50:hover {
+  background-color: color-mix(
+    in oklch,
+    var(--theme-brand-soft) 50%,
+    transparent
+  );
+}
+
+.dark .hover\:bg-brand-50\/60:hover {
+  background-color: color-mix(
+    in oklch,
+    var(--theme-brand-soft) 60%,
+    transparent
+  );
+}
+
+.dark .hover\:bg-brand-50\/70:hover {
+  background-color: color-mix(
+    in oklch,
+    var(--theme-brand-soft) 70%,
+    transparent
+  );
+}
+
+.dark .bg-brand-100 {
+  background-color: var(--theme-brand-soft-strong);
+}
+
+.dark .bg-brand-600,
+.dark .bg-brand-800,
+.dark .hover\:bg-brand-800:hover {
+  background-color: var(--theme-brand-bright);
+}
+
+.dark .bg-brand-950 {
+  background-color: var(--theme-brand-panel);
+}
+
+.dark .bg-clay-50 {
+  background-color: var(--theme-clay-soft);
+}
+
+.dark .bg-clay-50\/70 {
+  background-color: color-mix(
+    in oklch,
+    var(--theme-clay-soft) 70%,
+    transparent
+  );
+}
+
+.dark .bg-clay-500 {
+  background-color: var(--theme-clay-bright);
+}
+
+.dark .border-brand-200,
+.dark .border-brand-200\/70 {
+  border-color: var(--theme-brand-line);
+}
+
+.dark .border-brand-300,
+.dark .hover\:border-brand-300:hover,
+.dark .data-\[state\=open\]\:border-brand-300[data-state="open"] {
+  border-color: var(--theme-brand-line-strong);
+}
+
+.dark .border-brand-400,
+.dark .border-brand-700 {
+  border-color: var(--theme-brand-accent);
+}
+
+.dark .border-clay-200 {
+  border-color: var(--theme-clay-line);
+}
+
+.dark .text-brand-700 {
+  color: var(--theme-brand-accent);
+}
+
+.dark .text-brand-800 {
+  color: var(--theme-brand-text);
+}
+
+.dark .text-brand-800\/80 {
+  color: color-mix(in oklch, var(--theme-brand-text) 80%, transparent);
+}
+
+.dark .text-brand-900,
+.dark .hover\:text-brand-900:hover,
+.dark .focus\:text-brand-900:focus,
+.dark .data-\[state\=open\]\:text-brand-900[data-state="open"] {
+  color: var(--theme-brand-text-strong);
+}
+
+.dark .text-clay-500 {
+  color: var(--theme-clay-bright);
+}
+
+.dark .text-clay-600,
+.dark .text-clay-700,
+.dark .hover\:text-clay-700:hover,
+.dark .group:hover .group-hover\:text-clay-700 {
+  color: var(--theme-clay-accent);
+}
+
+.dark .text-clay-800 {
+  color: var(--theme-clay-text);
+}
+
+.dark .text-clay-900 {
+  color: var(--theme-clay-text-strong);
+}
+
+.dark .text-clay-900\/85 {
+  color: color-mix(
+    in oklch,
+    var(--theme-clay-text-strong) 85%,
+    transparent
+  );
+}
+
+.dark .hover\:bg-brand-200\/70:hover {
+  background-color: color-mix(
+    in oklch,
+    var(--theme-brand-soft-strong) 75%,
+    transparent
+  );
+}
+
+.dark .ring-brand-100 {
+  --tw-ring-color: oklch(0.35 0.045 160 / 0.75);
+}
+
+.dark .ring-brand-700 {
+  --tw-ring-color: var(--theme-brand-accent);
+}
+
+.dark .accent-brand-700 {
+  accent-color: var(--theme-brand-accent);
 }
