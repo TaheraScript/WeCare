@@ -651,7 +651,7 @@ function SpecialistsDirectoryContent({
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
                   key={index}
-                  className="h-96 animate-pulse rounded-panel bg-muted"
+                  className="h-[30rem] animate-pulse rounded-panel bg-muted"
                 />
               ))}
               <span className="sr-only">Loading specialists...</span>

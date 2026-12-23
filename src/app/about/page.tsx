@@ -89,7 +89,7 @@ const clinicalStandards: Standard[] = [
     icon: ClipboardCheck,
     title: "Accountable records",
     description:
-      "Appointments, prescriptions, payments, and support requests are stored and managed by the server repository rather than client-side mock data.",
+      "Appointments, prescriptions, payments, and support requests are recorded and retrieved through authenticated WeCare-Server APIs.",
   },
 ];
 

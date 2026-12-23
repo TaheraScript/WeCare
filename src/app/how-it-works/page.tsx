@@ -64,7 +64,7 @@ export default function HowItWorksPage() {
             return (
               <li
                 key={step.title}
-                className="rounded-panel border border-border bg-card p-6"
+                className="flex h-full flex-col rounded-panel border border-border bg-card p-6"
               >
                 <div className="flex items-center justify-between">
                   <span className="flex size-11 items-center justify-center rounded-control border border-border bg-background text-brand-700">

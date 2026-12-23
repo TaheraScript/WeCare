@@ -76,11 +76,11 @@ export function SavedSpecialistsClient() {
     <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
       <div className="flex flex-col gap-5 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            <Bookmark className="size-4 text-brand-700" aria-hidden="true" />
-            Patient saved list
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl">
+          <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            <Bookmark
+              className="size-7 shrink-0 text-brand-700"
+              aria-hidden="true"
+            />
             Saved specialists
           </h1>
           <p className="mt-3 text-base leading-7 text-pretty text-muted-foreground">
@@ -111,7 +111,7 @@ export function SavedSpecialistsClient() {
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="h-80 animate-pulse rounded-panel bg-muted"
+              className="h-[27rem] animate-pulse rounded-panel bg-muted"
             />
           ))}
           <span className="sr-only">Loading saved specialists...</span>

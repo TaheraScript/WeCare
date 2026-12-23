@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { CircleAlert, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ export default function GlobalError({
           Try again
         </Button>
         <Button asChild variant="outline">
-          <a href="/">Back to home</a>
+          <Link href="/">Back to home</Link>
         </Button>
       </div>
     </section>

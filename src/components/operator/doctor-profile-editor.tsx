@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { BadgeCheck, Loader2, Stethoscope } from "lucide-react";
 
+import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,6 +56,7 @@ export function DoctorProfileEditor() {
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -81,8 +83,9 @@ export function DoctorProfileEditor() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setFormError(null);
     if (!form.department || !form.specialization.trim()) {
-      toast.error("Department and specialization are required.");
+      setFormError("Department and specialization are required.");
       return;
     }
     setIsSaving(true);
@@ -101,47 +104,71 @@ export function DoctorProfileEditor() {
         .filter(Boolean),
       isAvailable: form.isAvailable,
     };
-    const result = doctor
-      ? await doctorsService.updateMine(payload)
-      : await doctorsService.createMine(payload);
-    if (result.success) {
-      setDoctor(result.data);
-      setForm(formFromDoctor(result.data));
-      toast.success(doctor ? "Clinical profile updated." : "Clinical profile created.");
-    } else {
-      toast.error(result.error.message || "Unable to save clinical profile.");
+
+    try {
+      const result = doctor
+        ? await doctorsService.updateMine(payload)
+        : await doctorsService.createMine(payload);
+      if (result.success) {
+        setDoctor(result.data);
+        setForm(formFromDoctor(result.data));
+        toast.success(
+          doctor ? "Clinical profile updated." : "Clinical profile created."
+        );
+      } else {
+        setFormError(
+          result.error.message || "Unable to save clinical profile."
+        );
+      }
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Unable to save clinical profile."
+      );
+    } finally {
+      setIsSaving(false);
     }
-    setIsSaving(false);
   }
 
   if (isLoading) {
     return (
-      <div className="mt-8 grid gap-4">
-        <div className="h-64 animate-pulse rounded-panel bg-muted" />
-      </div>
+      <section
+        role="status"
+        aria-live="polite"
+        className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:py-14"
+      >
+        <div className="h-10 w-64 animate-pulse rounded-control bg-muted" />
+        <div className="mt-3 h-5 w-96 max-w-full animate-pulse rounded-control bg-muted" />
+        <div className="mt-8 h-96 animate-pulse rounded-panel bg-muted" />
+        <span className="sr-only">Loading clinical profile...</span>
+      </section>
     );
   }
 
   return (
     <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
       <div className="border-b border-border pb-8">
-        <p className="font-mono text-xs font-medium text-muted-foreground">
-          Operator clinical profile
-        </p>
-        <h1 className="mt-2 font-display text-4xl font-medium tracking-tight">
-          {doctor ? "Update your professional profile" : "Create your professional profile"}
+        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          {doctor
+            ? "Update your professional profile"
+            : "Create your professional profile"}
         </h1>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+        <p className="mt-3 max-w-2xl text-base leading-7 text-pretty text-muted-foreground">
           Verified profiles appear in the public specialist directory and let
           patients book your consultation slots.
         </p>
         {doctor ? (
-          <BadgeCheck className="mt-4 size-5 text-brand-700" aria-hidden="true" />
+          <p className="mt-3 flex items-center gap-2 text-sm font-medium text-brand-800">
+            <BadgeCheck className="size-4" aria-hidden="true" />
+            Profile is stored in WeCare-Server
+          </p>
         ) : null}
       </div>
 
       <form
         onSubmit={handleSubmit}
+        aria-busy={isSaving}
         className="mt-6 grid gap-4 rounded-panel border border-border bg-card p-5 sm:grid-cols-2"
       >
         <div className="grid gap-1.5">
@@ -150,7 +177,7 @@ export function DoctorProfileEditor() {
             value={form.department}
             onValueChange={(value) => setForm((f) => ({ ...f, department: value }))}
           >
-            <SelectTrigger id="doctor-department">
+            <SelectTrigger id="doctor-department" className="w-full">
               <SelectValue placeholder="Select department" />
             </SelectTrigger>
             <SelectContent>
@@ -233,12 +260,24 @@ export function DoctorProfileEditor() {
             onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
           />
         </div>
+        {formError ? (
+          <div className="sm:col-span-2">
+            <FormAlert
+              title="Unable to save clinical profile"
+              message={formError}
+            />
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={form.isAvailable}
-              onChange={(e) => setForm((f) => ({ ...f, isAvailable: e.target.checked }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, isAvailable: e.target.checked }))
+              }
+              className="size-4 accent-brand-700"
             />
             Available for bookings
           </label>

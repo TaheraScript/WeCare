@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import {
   Activity,
   CalendarDays,
@@ -199,6 +199,36 @@ export function PatientRecordPanel({
     "consultation"
   );
   const [recordNotice, setRecordNotice] = useState<string | null>(null);
+  const consultationTabRef = useRef<HTMLButtonElement>(null);
+  const prescriptionTabRef = useRef<HTMLButtonElement>(null);
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const nextTab =
+        activeTab === "consultation" ? "prescription" : "consultation";
+      setActiveTab(nextTab);
+      (
+        nextTab === "consultation"
+          ? consultationTabRef
+          : prescriptionTabRef
+      ).current?.focus();
+      return;
+    }
+
+    if (event.key === "Home") {
+      event.preventDefault();
+      setActiveTab("consultation");
+      consultationTabRef.current?.focus();
+      return;
+    }
+
+    if (event.key === "End") {
+      event.preventDefault();
+      setActiveTab("prescription");
+      prescriptionTabRef.current?.focus();
+    }
+  }
 
   const { appointment, slot, patient, history } = entry;
   const patientName = patient?.name?.trim() || "Patient name unavailable";
@@ -584,14 +614,17 @@ export function PatientRecordPanel({
           className="mt-3 grid gap-2 sm:grid-cols-2"
         >
           <button
+            ref={consultationTabRef}
             type="button"
             role="tab"
             id="operator-consultation-tab"
             aria-selected={activeTab === "consultation"}
             aria-controls="operator-consultation-panel"
+            tabIndex={activeTab === "consultation" ? 0 : -1}
             onClick={() => setActiveTab("consultation")}
+            onKeyDown={handleTabKeyDown}
             className={cn(
-              "flex items-center gap-2 rounded-control border px-3.5 py-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
+              "flex min-h-11 items-center gap-2 rounded-control border px-3.5 py-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
               activeTab === "consultation"
                 ? "border-brand-300 bg-brand-50 text-brand-900"
                 : "border-border bg-background text-muted-foreground hover:bg-muted"
@@ -601,14 +634,17 @@ export function PatientRecordPanel({
             Consultation note
           </button>
           <button
+            ref={prescriptionTabRef}
             type="button"
             role="tab"
             id="operator-prescription-tab"
             aria-selected={activeTab === "prescription"}
             aria-controls="operator-prescription-panel"
+            tabIndex={activeTab === "prescription" ? 0 : -1}
             onClick={() => setActiveTab("prescription")}
+            onKeyDown={handleTabKeyDown}
             className={cn(
-              "flex items-center gap-2 rounded-control border px-3.5 py-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
+              "flex min-h-11 items-center gap-2 rounded-control border px-3.5 py-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
               activeTab === "prescription"
                 ? "border-brand-300 bg-brand-50 text-brand-900"
                 : "border-border bg-background text-muted-foreground hover:bg-muted"

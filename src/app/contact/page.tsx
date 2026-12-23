@@ -159,9 +159,12 @@ export default function ContactPage() {
                   className="size-8 text-muted-foreground"
                   aria-hidden="true"
                 />
-                <p className="font-medium">Map embed is not configured.</p>
+                <p className="font-medium">
+                  Interactive map unavailable
+                </p>
                 <p className="max-w-md text-sm leading-6 text-muted-foreground">
-                  Set NEXT_PUBLIC_MAP_EMBED_URL to display the interactive map.
+                  WeCare physical center locations are not published yet.
+                  Support requests and contact options above remain available.
                 </p>
               </div>
             )}

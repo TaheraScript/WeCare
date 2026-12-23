@@ -500,7 +500,7 @@ export function AdminUsersSection({
                     disabled={Boolean(isBusy)}
                   >
                     <SelectTrigger
-                      className="h-10 w-32"
+                      className="w-32"
                       aria-label={`Role for ${displayName}`}
                     >
                       <SelectValue />

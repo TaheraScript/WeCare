@@ -443,12 +443,9 @@ export function AiHealthAssistant() {
         transition={revealTransition}
         className="border-b border-border pb-8"
       >
-        <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          <Bot className="size-4 text-brand-700" aria-hidden="true" />
-          WeCare AI Health Assistant
-        </p>
-        <h1 className="mt-3 max-w-3xl font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl">
-          Describe how you feel. Find a clearer next step.
+        <h1 className="flex items-center gap-2.5 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <Bot className="size-7 shrink-0 text-brand-700" aria-hidden="true" />
+          AI Health Assistant
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-pretty text-muted-foreground">
           Share symptoms or a health-related question for general educational

@@ -113,7 +113,7 @@ export function Hero() {
                 />
               </div>
 
-              <Button type="submit" size="lg" className="w-full md:w-auto">
+              <Button type="submit" className="w-full md:w-auto">
                 <Search className="size-4" aria-hidden="true" />
                 Search specialists
               </Button>
@@ -127,7 +127,7 @@ export function Hero() {
                   href={buildSpecialistSearchHref({
                     specialty: department.name,
                   })}
-                  className="inline-flex min-h-9 items-center rounded-control px-1 font-medium text-brand-800 outline-none transition-colors hover:text-clay-700 hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                  className="inline-flex min-h-11 items-center rounded-control px-1 font-medium text-brand-800 outline-none transition-colors hover:text-clay-700 hover:underline focus-visible:ring-3 focus-visible:ring-ring"
                 >
                   {department.name}
                 </Link>

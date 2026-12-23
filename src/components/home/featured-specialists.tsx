@@ -69,7 +69,7 @@ export function FeaturedSpecialists() {
               {Array.from({ length: 3 }).map((_, index) => (
                 <div
                   key={index}
-                  className="h-80 animate-pulse rounded-panel bg-muted"
+                  className="h-[30rem] animate-pulse rounded-panel bg-muted"
                 />
               ))}
               <span className="sr-only">Loading featured specialists...</span>

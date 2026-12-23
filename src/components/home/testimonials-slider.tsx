@@ -6,6 +6,8 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Pause,
+  Play,
   Quote,
   RotateCcw,
 } from "lucide-react";
@@ -34,6 +36,7 @@ export function TestimonialsSlider() {
   const shouldReduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
 
   const {
     execute: loadDoctors,
@@ -56,6 +59,7 @@ export function TestimonialsSlider() {
     if (
       shouldReduceMotion ||
       isPaused ||
+      isAutoPlayPaused ||
       slides.length <= 1
     ) {
       return;
@@ -68,7 +72,7 @@ export function TestimonialsSlider() {
     return () => {
       window.clearInterval(timer);
     };
-  }, [isPaused, shouldReduceMotion, slides.length]);
+  }, [isAutoPlayPaused, isPaused, shouldReduceMotion, slides.length]);
 
   const isLoading = status === "idle" || status === "loading";
 
@@ -174,7 +178,7 @@ export function TestimonialsSlider() {
                 </span>
               </div>
 
-              <div className="relative mt-4 min-h-48 sm:min-h-40">
+              <div className="relative mt-4 min-h-64 sm:min-h-56">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.blockquote
                     key={activeSlide.id}
@@ -195,7 +199,7 @@ export function TestimonialsSlider() {
                     }}
                     className="flex h-full flex-col gap-6"
                   >
-                    <p className="font-display text-2xl leading-snug tracking-tight text-foreground sm:text-3xl">
+                    <p className="line-clamp-5 font-display text-2xl leading-snug tracking-tight text-foreground sm:text-3xl">
                       “{activeSlide.bio}”
                     </p>
 
@@ -242,6 +246,7 @@ export function TestimonialsSlider() {
               {slides.length > 1 ? (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
                   <div
+                    role="group"
                     className="flex items-center gap-0.5"
                     aria-label="Choose testimonial"
                   >
@@ -272,6 +277,26 @@ export function TestimonialsSlider() {
                   </div>
 
                   <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label={
+                        isAutoPlayPaused
+                          ? "Resume testimonial rotation"
+                          : "Pause testimonial rotation"
+                      }
+                      aria-pressed={isAutoPlayPaused}
+                      onClick={() =>
+                        setIsAutoPlayPaused((previous) => !previous)
+                      }
+                    >
+                      {isAutoPlayPaused ? (
+                        <Play className="size-4" aria-hidden="true" />
+                      ) : (
+                        <Pause className="size-4" aria-hidden="true" />
+                      )}
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"

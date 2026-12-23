@@ -179,12 +179,17 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(section, article, div)[id] {
+    scroll-margin-top: 5.5rem;
   }
 
   ::selection {
@@ -389,4 +394,20 @@
 
 .dark .accent-brand-700 {
   accent-color: var(--theme-brand-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-pulse,
+  .animate-bounce,
+  .animate-ping {
+    animation: none;
+  }
+
+  :where(section, article, div)[id] {
+    scroll-margin-top: 5.5rem;
+  }
 }

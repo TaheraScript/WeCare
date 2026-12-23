@@ -35,6 +35,8 @@ All values live in `src/app/globals.css` as OKLCH CSS custom properties and Tail
 
 Dark mode is an authored second theme, not an inversion: surfaces use green-black lightness steps; text stays warm cream; accent chroma drops slightly.
 
+Theme is toggled through `ThemeProvider` and `ThemeToggle`, persisted under the `wecare-theme` local storage key, and applied before first paint by the inline head script in `src/app/layout.tsx`. Custom brand/clay utility classes (`bg-brand-50`, `bg-clay-50`, accent text and borders) receive dark overrides at the bottom of `src/app/globals.css` through `.dark` `--theme-*` variables so custom components and shadcn/ui primitives share the same dark surfaces. `color-scheme`, reduced-motion scroll behavior, and Sonner toast theming follow the active theme.
+
 | Token | OKLCH | Hex |
 | --- | --- | --- |
 | `--background` | `oklch(0.16 0.012 162)` | `#090f0c` |
@@ -83,6 +85,8 @@ Scale uses Tailwind v4's default `--text-*` theme entries:
 
 Heading wraps use `text-balance`; descriptions use `text-pretty`. Body width is capped with `max-w-md`, `max-w-xl`, or `max-w-2xl`. Mono labels stay at `text-xs`; body never goes below `text-xs`.
 
+Product and workflow pages use a shared Geist page-heading pattern: `text-3xl font-semibold tracking-tight text-balance sm:text-4xl` above a `max-w-2xl` description, with `border-b border-border pb-8` (Specialists, Clinics & Departments, Patient/Operator/Admin dashboards, Appointments, Saved Specialists, AI Health Assistant, Profile, Clinical Profile). Marketing pages (Home, About, Contact, How It Works) retain Newsreader display headings at `text-5xl` to `sm:text-6xl`. Section headings inside panels use Geist `text-lg` or `text-xl` semibold.
+
 ## Spacing Scale
 
 Tailwind v4 `--spacing` base is `0.25rem`. Components use the standard spacings: `1` (0.25rem), `2` (0.5rem), `2.5` (0.625rem), `3` (0.75rem), `3.5` (0.875rem), `4` (1rem), `5` (1.25rem), `6` (1.5rem), `7` (1.75rem), `8` (2rem), `10` (2.5rem), `12` (3rem), `14` (3.5rem), `16` (4rem), `20` (5rem), `24` (6rem). Section padding runs from `py-14` to `py-28`; page gutters use `px-4 sm:px-6`; content containers use `max-w-md`, `max-w-2xl`, `max-w-4xl`, `max-w-6xl`, and `max-w-7xl`.
@@ -93,7 +97,9 @@ Tailwind v4 `--spacing` base is `0.25rem`. Components use the standard spacings:
 - **Borders:** 1px `border-border` for layout separation; 1px `border-input` for interactive control boundaries. Flat surfaces carry the interface; shadows are not applied to repeated items.
 - **Elevation:** `--shadow-lift` for the hero care-board artifact and auth frame only; `--shadow-pop` for dropdown menus, select content, and popovers. Everything else is flat.
 - **Focus:** `outline-none` plus a visible 3px solid `ring-ring` (7:1 foreground/background contrast in light mode). Applied to buttons, links, nav rows, mobile menu items, and role action rows. Inputs also turn their border to `border-ring`.
-- **Input sizing:** `h-11` (44px) text inputs and selects; `Textarea` uses `min-h-28` with the same border, radius, and focus treatment; `Button` default and small are `h-11`; large is `h-12`; icon controls are `size-11`; navigation rows and dropdown items are at least `min-h-11`.
+- **Input sizing:** `h-11` (44px) text inputs and selects; `SelectTrigger` uses `text-base md:text-sm` and `h-11` for both sizes; `SelectItem` uses `min-h-11`; `Textarea` uses `min-h-28` with the same border, radius, and focus treatment; `Button` default, small, and all icon sizes are at least 44px; large is `h-12`. Filter pills and clinical tabs use `h-11`/`min-h-11`; navigation rows and dropdown items are at least `min-h-11`.
+- **Skip link:** the root layout provides a focus-visible "Skip to main content" link targeting `<main id="main-content" tabIndex={-1}>`.
+- **Form readability:** inputs, selects, and textareas use 16px text under `md` to prevent iOS auto-zoom, full-opacity muted placeholders, and `placeholder` is never used as a label.
 
 ## Button System
 
@@ -106,7 +112,7 @@ Defined in `src/components/ui/button.tsx` with `rounded-control` and `font-semib
 - **Destructive:** `bg-destructive text-white`; destructive menu action or error action.
 - **Link:** `text-brand-800`, hover clay, underline offset 4.
 
-Sizes: `default` `h-11 px-5`; `sm` `h-11 px-4`; `lg` `h-12 px-6`; `icon` `size-11`; `icon-sm` `size-11`; `icon-lg` `size-12`; `icon-xs` `size-8`; `xs` `h-8 px-3 text-xs`.
+Sizes: `default` `h-11 px-5`; `sm` `h-11 px-4`; `lg` `h-12 px-6`; `icon` `size-11`; `icon-sm` `size-11`; `icon-lg` `size-12`. Compact 32px variants were removed so every button meets the 44px minimum target.
 
 ## States and Surfaces
 
@@ -115,6 +121,13 @@ Sizes: `default` `h-11 px-5`; `sm` `h-11 px-4`; `lg` `h-12 px-6`; `icon` `size-1
 - **Specialist detail and booking:** profile detail panel with verification status, credentials, conditions, and availability, plus a patient-only booking view using live slots, consultation mode/fee, reason field, and confirmation feedback.
 - **Auth:** split frame with a solid evergreen panel, numbered highlights, paper form column, inline validation, loading labels, and visible error alerts.
 - **Product dashboards:** flat paper page, role identity chip, numbered workspace rows with dividers, one bordered next-action panel, and one dark access note. No uniform feature-card grid.
+- **Patient dashboard:** upcoming/completed appointment cards, inline cancellation confirmation, payment history with backend receipts and invoice download, prescriptions, consultation records, and saved-specialist shortcut.
+- **Operator dashboard:** analytics summary and monthly volume chart, filterable appointment queue with progress actions, selected-patient record panel with keyboard-operable clinical tabs, and slot management.
+- **Admin dashboard:** global statistics with ranked specialties, doctor-application review with document links and verification toggle, user role/suspension controls, department/specialty management, and filterable transaction audit table.
+- **Saved specialists:** patient-only saved-list workspace with loading skeletons, retryable error state, empty state, equal-height cards, profile/booking links, and removal controls; save toggles also appear on listing cards and detail pages.
+- **AI Health Assistant:** responsive chat-style form with backend response card, urgency and warning-sign panels, department/specialist recommendations, persistent medical disclaimer, Framer Motion loading/response transitions, reduced-motion support, and keyboard-operable sample prompts.
+- **Payments and invoices:** Stripe Checkout initiation from booking and appointment actions; return pages verify status from WeCare-Server; paid rows expose backend receipts and downloadable PDF consultation invoices built from verified payment and doctor records.
+- **Theme:** stored light/dark toggle with no-flash initialization, theme-aware toasts, and dark utility overrides across custom components.
 - **Profile settings:** responsive two-column layout with an editable personal-information panel, read-only email field, ImgBB-backed profile photo uploader with preview and status messages, and a dark account-access panel showing role and status.
 - **About:** editorial vision and mission split panel, numbered advisory coverage list, honest partner-center onboarding state, and a clinical-standards ledger list.
 - **Contact:** support ticket form with validation and API feedback, hotline and emergency guidance panels, and an env-configured interactive map embed.
@@ -125,7 +138,7 @@ Sizes: `default` `h-11 px-5`; `sm` `h-11 px-4`; `lg` `h-12 px-6`; `icon` `size-1
 
 - **CSS easing:** `--ease-settle: cubic-bezier(0.22, 1, 0.36, 1)` used by `ease-settle` on buttons, inputs, selects, links, and row hovers; transitions run at `duration-200`.
 - **Framer Motion:** `EASE_SETTLE` matches the CSS curve in the hero entrance. Hero headline/copy stagger is 0 to 0.24s, the care-board panel enters at 0.65s; mobile navigation enters/exits in 0.24s. All motion respects `useReducedMotion`.
-- **No blanket scroll reveals:** section content is static; only the hero and mobile drawer animate.
+- **No blanket scroll reveals:** section content is static; only the hero, AI assistant states, testimonial slide swaps, and mobile drawer animate. The testimonial carousel includes an explicit Pause/Resume button in addition to hover/focus pausing, and all Framer Motion components honor `useReducedMotion`. CSS scroll behavior and decorative pulse animations stop under `prefers-reduced-motion: reduce`.
 
 ## Anti-References
 

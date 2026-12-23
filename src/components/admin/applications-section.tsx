@@ -444,7 +444,7 @@ export function AdminApplicationsSection({
                   aria-pressed={isActive}
                   onClick={() => setFilter(option.value)}
                   className={cn(
-                    "inline-flex h-10 items-center gap-2 rounded-control border px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
+                    "inline-flex h-11 items-center gap-2 rounded-control border px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
                     isActive
                       ? "border-brand-300 bg-brand-50 text-brand-900"
                       : "border-border bg-background text-muted-foreground hover:bg-muted"

@@ -53,10 +53,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <AuthProvider>
             <SavedSpecialistsProvider>
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-control focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                Skip to main content
+              </a>
               <Suspense fallback={<SiteHeaderFallback />}>
                 <SiteHeader />
               </Suspense>
-              <main className="flex-1">{children}</main>
+              <main
+                id="main-content"
+                tabIndex={-1}
+                className="flex-1 scroll-mt-24 outline-none"
+              >
+                {children}
+              </main>
               <SiteFooter />
               <Toaster />
             </SavedSpecialistsProvider>

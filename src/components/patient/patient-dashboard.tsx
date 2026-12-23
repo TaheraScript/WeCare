@@ -18,14 +18,13 @@ export function PatientDashboard() {
     <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
       <div className="flex flex-col gap-5 border-b border-border pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs font-medium text-muted-foreground">
+          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             Patient dashboard
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl">
-            {user?.name ? `Welcome back, ${user.name}` : "Your care, at a glance"}
           </h1>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Track appointments, payments, prescriptions, and consultation notes in one place.
+          <p className="mt-3 text-base leading-7 text-pretty text-muted-foreground">
+            {user?.name ? `Welcome back, ${user.name}. ` : ""}
+            Track appointments, payments, prescriptions, and consultation notes
+            in one place.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
