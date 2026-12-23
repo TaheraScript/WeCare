@@ -19,6 +19,7 @@ import {
   formatPatientDateTime,
   formatPatientMoney,
 } from "@/components/patient/patient-format";
+import { InvoiceDownloadButton } from "@/components/patient/invoice-download-button";
 import {
   Alert,
   AlertDescription,
@@ -244,30 +245,41 @@ export function PatientPaymentsSection() {
                   </p>
                 </div>
 
-                <div className="sm:justify-self-end">
+                <div className="flex flex-wrap items-center gap-2 sm:justify-self-end">
                   {isPaid ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        void handleViewReceipt(payment.id);
-                      }}
-                      disabled={loadingThis}
-                    >
-                      {loadingThis ? (
-                        <Loader2
-                          className="size-4 animate-spin"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <ReceiptText
-                          className="size-4"
-                          aria-hidden="true"
-                        />
-                      )}
-                      {loadingThis ? "Loading receipt..." : "View receipt"}
-                    </Button>
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          void handleViewReceipt(payment.id);
+                        }}
+                        disabled={loadingThis}
+                      >
+                        {loadingThis ? (
+                          <Loader2
+                            className="size-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <ReceiptText
+                            className="size-4"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {loadingThis ? "Loading receipt..." : "View receipt"}
+                      </Button>
+                      <InvoiceDownloadButton
+                        appointmentId={
+                          payment.appointmentId ??
+                          payment.appointmentDetails?.id ??
+                          undefined
+                        }
+                        paymentId={payment.id}
+                        label="Invoice PDF"
+                      />
+                    </>
                   ) : (
                     <span className="text-xs text-muted-foreground">
                       Receipt unavailable

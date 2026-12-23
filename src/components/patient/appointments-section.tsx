@@ -28,6 +28,7 @@ import {
   loadPatientAppointments,
   type EnrichedAppointment,
 } from "@/components/patient/patient-data";
+import { InvoiceDownloadButton } from "@/components/patient/invoice-download-button";
 import {
   getDoctorDisplayName,
   getDoctorSpecialty,
@@ -453,6 +454,10 @@ export function PatientAppointmentsSection() {
                         : "Pay now"}
                     </Button>
                   ) : null}
+                  <InvoiceDownloadButton
+                    appointmentId={appointment._id}
+                    label="Invoice PDF"
+                  />
                   <Button
                     type="button"
                     variant="outline"
@@ -465,7 +470,18 @@ export function PatientAppointmentsSection() {
               </div>
             )}
           </div>
-        ) : null}
+        ) : (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <p className="max-w-sm text-xs leading-5 text-muted-foreground">
+              Download your consultation invoice once WeCare-Server confirms
+              payment.
+            </p>
+            <InvoiceDownloadButton
+              appointmentId={appointment._id}
+              label="Invoice PDF"
+            />
+          </div>
+        )}
       </article>
     );
   }
