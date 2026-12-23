@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import type { Route } from "next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
+  Bookmark,
   ArrowRight,
   CalendarCheck2,
   CircleAlert,
@@ -34,9 +36,11 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/components/auth/auth-provider";
 import { useApiAction } from "@/hooks/use-api-action";
 import type { DoctorVerificationStatus } from "@/lib/api/models";
 import { doctorsService } from "@/lib/api/services/doctors.service";
+import { workspaceService } from "@/lib/api/services/workspace.service";
 import { cn } from "@/lib/utils";
 
 const verificationCopy: Record<
@@ -86,6 +90,9 @@ export function SpecialistDetail() {
       : Array.isArray(idParam)
         ? idParam[0] ?? ""
         : "";
+
+  const { user } = useAuth();
+  const [isSavingDoctor, setIsSavingDoctor] = useState(false);
 
   const {
     execute: loadDoctor,
@@ -158,6 +165,20 @@ export function SpecialistDetail() {
       : "Not listed";
   const bookingHref =
     `/specialists/${encodeURIComponent(doctor.id)}/book` as Route;
+  async function handleSaveDoctor() {
+    if (!doctor) {
+      return;
+    }
+    setIsSavingDoctor(true);
+    const result = await workspaceService.saveSpecialist(doctor.id);
+    if (result.success) {
+      toast.success("Specialist saved to your wishlist.");
+    } else {
+      toast.error(result.error.message || "Unable to save specialist.");
+    }
+    setIsSavingDoctor(false);
+  }
+
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
@@ -336,6 +357,18 @@ export function SpecialistDetail() {
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </Button>
+            {user?.role === "patient" ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-2 w-full"
+                disabled={isSavingDoctor}
+                onClick={() => void handleSaveDoctor()}
+              >
+                <Bookmark className="size-4" aria-hidden="true" />
+                {isSavingDoctor ? "Saving..." : "Save specialist"}
+              </Button>
+            ) : null}
           </div>
 
           <div className="rounded-panel border border-brand-800 bg-brand-950 p-5 text-brand-50">

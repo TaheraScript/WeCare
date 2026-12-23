@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import type { Route } from "next";
 import Link from "next/link";
 import {
@@ -43,6 +44,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useApiAction } from "@/hooks/use-api-action";
 import type { AppointmentStatus } from "@/lib/api/models";
 import { appointmentsService } from "@/lib/api/services/appointments.service";
+import { workspaceService } from "@/lib/api/services/workspace.service";
 import { cn } from "@/lib/utils";
 
 const appointmentStatusConfig: Record<
@@ -124,6 +126,7 @@ export function PatientAppointmentsSection() {
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [payingId, setPayingId] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [cancelNotice, setCancelNotice] = useState<string | null>(null);
 
@@ -213,6 +216,23 @@ export function PatientAppointmentsSection() {
     }
   }
 
+  async function handlePay(appointmentId: string) {
+    setPayingId(appointmentId);
+    try {
+      const result = await workspaceService.createCheckout(appointmentId);
+      if (!result.success) {
+        toast.error(result.error.message || "Unable to start checkout.");
+        return;
+      }
+      if (!result.data.checkoutUrl) {
+        toast.error("Checkout URL was not returned.");
+        return;
+      }
+      window.location.href = result.data.checkoutUrl;
+    } finally {
+      setPayingId(null);
+    }
+  }
   function renderAppointmentCard(entry: EnrichedAppointment) {
     const { appointment, doctor, slot } = entry;
     const doctorName = doctor
@@ -388,14 +408,29 @@ export function PatientAppointmentsSection() {
                 <p className="text-xs leading-5 text-muted-foreground">
                   Pending and confirmed appointments can be cancelled.
                 </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openCancelPanel(entry)}
-                >
-                  Cancel appointment
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  {appointment.status !== "completed" &&
+                  appointment.status !== "cancelled" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={payingId === appointment._id}
+                      onClick={() => void handlePay(appointment._id)}
+                    >
+                      {payingId === appointment._id
+                        ? "Opening checkout..."
+                        : "Pay now"}
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openCancelPanel(entry)}
+                  >
+                    Cancel appointment
+                  </Button>
+                </div>
               </div>
             )}
           </div>
