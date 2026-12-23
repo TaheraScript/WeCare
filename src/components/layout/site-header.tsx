@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  Bookmark,
   CalendarDays,
   LayoutDashboard,
   Loader2,
@@ -34,6 +35,7 @@ import { cn } from "@/lib/utils";
 const accountIcons: Record<AccountLinkKey, LucideIcon> = {
   dashboard: LayoutDashboard,
   appointments: CalendarDays,
+  saved: Bookmark,
   profile: Settings,
 };
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Bookmark,
   CalendarDays,
   ChevronDown,
   LayoutDashboard,
@@ -28,6 +29,7 @@ import { RoleBadge, UserAvatar, UserIdentity } from "./user-identity";
 const accountIcons: Record<AccountLinkKey, LucideIcon> = {
   dashboard: LayoutDashboard,
   appointments: CalendarDays,
+  saved: Bookmark,
   profile: Settings,
 };
 

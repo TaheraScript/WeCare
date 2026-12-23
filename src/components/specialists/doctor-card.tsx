@@ -14,6 +14,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SaveSpecialistButton } from "@/components/patient/save-specialist-button";
 import type {
   Doctor,
   DoctorVerificationStatus,
@@ -248,6 +249,11 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
             <Link href={bookingHref}>Book appointment</Link>
           </Button>
         </div>
+        <SaveSpecialistButton
+          doctorId={doctor.id}
+          doctorName={name}
+          className="w-full"
+        />
       </div>
     </article>
   );

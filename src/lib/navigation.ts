@@ -22,15 +22,21 @@ export const accountRoutes = {
   appointments: "/appointments",
   schedule: "/schedule",
   profile: "/profile",
+  savedSpecialists: "/saved-specialists",
 } as const;
 
-export type AccountLinkKey = "dashboard" | "appointments" | "profile";
+export type AccountLinkKey =
+  | "dashboard"
+  | "appointments"
+  | "saved"
+  | "profile";
 
 export type AccountLinkHref =
   | RoleDashboardPath
   | typeof accountRoutes.appointments
   | typeof accountRoutes.schedule
-  | typeof accountRoutes.profile;
+  | typeof accountRoutes.profile
+  | typeof accountRoutes.savedSpecialists;
 
 export interface AccountLinkItem {
   key: AccountLinkKey;
@@ -55,19 +61,30 @@ export function getAppointmentsLink(role: UserRole): AccountLinkItem {
 }
 
 export function getAccountLinks(role: UserRole): AccountLinkItem[] {
-  return [
+  const links: AccountLinkItem[] = [
     {
       key: "dashboard",
       label: "Dashboard",
       href: getDashboardPathForRole(role),
     },
     getAppointmentsLink(role),
-    {
-      key: "profile",
-      label: "Profile Settings",
-      href: accountRoutes.profile,
-    },
   ];
+
+  if (role === "patient") {
+    links.push({
+      key: "saved",
+      label: "Saved Specialists",
+      href: accountRoutes.savedSpecialists,
+    });
+  }
+
+  links.push({
+    key: "profile",
+    label: "Profile Settings",
+    href: accountRoutes.profile,
+  });
+
+  return links;
 }
 
 export function isNavigationActive(pathname: string, href: string): boolean {
