@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import type { Route } from "next";
 import Link from "next/link";
-import { Settings } from "lucide-react";
+import { Settings, Stethoscope } from "lucide-react";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { RoleBadge, UserAvatar } from "@/components/layout/user-identity";
@@ -46,6 +46,12 @@ export function OperatorDashboard() {
               <RoleBadge role={user.role} />
             </div>
           ) : null}
+          <Button asChild variant="outline">
+            <Link href={"/operator/profile" as Route}>
+              <Stethoscope className="size-4" aria-hidden="true" />
+              Clinical profile
+            </Link>
+          </Button>
           <Button asChild variant="outline">
             <Link href={"/profile" as Route}>
               <Settings className="size-4" aria-hidden="true" />
