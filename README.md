@@ -83,13 +83,8 @@ Public variables exposed to the browser are prefixed with `NEXT_PUBLIC_`.
 | `NEXT_PUBLIC_SUPPORT_HOTLINE` | Optional support hotline shown on the contact page |
 | `NEXT_PUBLIC_EMERGENCY_HELPLINE` | Optional emergency helpline shown on the contact page |
 | `NEXT_PUBLIC_MAP_EMBED_URL` | Map embed URL shown on the contact page |
-| `BETTER_AUTH_SECRET` | Server-side Better Auth signing secret (never expose to the browser) |
-| `BETTER_AUTH_URL` | Public origin for Better Auth callbacks (e.g. `https://we-care-gamma-bay.vercel.app`) |
-| `BETTER_AUTH_DB_URL` | MongoDB Atlas connection string used by the Better Auth route handler |
-| `BETTER_AUTH_GOOGLE_CLIENT_ID` / `BETTER_AUTH_GOOGLE_SECRET` | Optional Google OAuth credentials |
-| `BETTER_AUTH_GITHUB_CLIENT_ID` / `BETTER_AUTH_GITHUB_SECRET` | Optional GitHub OAuth credentials |
 
-Never commit `.env` or `.env.local`. Only `.env.example` is tracked.
+The client does not hold database or OAuth secrets. Authentication requests under `/api/auth/*` are proxied by the Next.js route handler to the WeCare Server Better Auth endpoints, and the browser obtains a Bearer JWT from `/api/auth/token`. Never commit `.env` or `.env.local`. Only `.env.example` is tracked.
 
 Production environment variables are configured in the Vercel project (`we-care`) for the Production environment.
 
@@ -102,8 +97,7 @@ src/
   hooks/                Reusable hooks (API action state, current user)
   lib/
     api/                Fetch client, session/token handling, typed services
-    auth.ts             Better Auth server configuration
-    auth-client.ts      Better Auth browser client
+    auth-client.ts      Better Auth browser client (same-origin proxy)
     auth-routes.ts      Role-based dashboard routes and redirect helpers
     specialist-search.ts, contact-validation.ts, profile-validation.ts, ...
   types/
@@ -121,6 +115,7 @@ All backend requests go through `src/lib/api/client.ts` using `NEXT_PUBLIC_API_U
 ## Authentication and Route Protection
 
 - `AuthProvider` wraps the app and keeps Better Auth session state across reloads.
+- `src/app/api/auth/[...all]/route.ts` proxies `/api/auth/*` to the WeCare Server so sessions, registration, role selection, and JWT issuance use the server's Better Auth instance.
 - Role dashboards: `/dashboard/patient`, `/dashboard/operator`, `/dashboard/admin` (also `/patient/dashboard`, `/operator/dashboard`, `/admin/dashboard`).
 - Unauthenticated users are redirected to `/login?next=<path>` and returned to the requested page after login.
 - Authenticated users visiting another role's dashboard see a 403 access-denied state.
