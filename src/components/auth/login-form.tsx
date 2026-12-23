@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clearAuthToken } from "@/lib/api/session";
 import { getPostAuthRedirectPath } from "@/lib/auth-routes";
-import { signIn } from "@/lib/auth-client";
+import { signIn, signOut } from "@/lib/auth-client";
 import {
   getAuthErrorMessage,
   validateLogin,
@@ -77,6 +77,20 @@ export function LoginForm() {
             result.error,
             "Unable to sign in. Please try again."
           )
+        );
+        setPendingAction(null);
+        return;
+      }
+
+      const signedInUser = (
+        result.data as { user?: { isActive?: boolean } } | null | undefined
+      )?.user;
+
+      if (signedInUser?.isActive === false) {
+        await signOut().catch(() => undefined);
+        clearAuthToken();
+        setFormError(
+          "This account is suspended. Contact WeCare support to reactivate your access."
         );
         setPendingAction(null);
         return;

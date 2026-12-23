@@ -4,6 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -29,6 +31,7 @@ interface RawSessionUser {
   email?: string | null;
   image?: string | null;
   role?: unknown;
+  isActive?: boolean;
 }
 
 export type LogoutDestination = "/" | "/login";
@@ -58,16 +61,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { data: session, isPending, error, refetch } = useSession();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const inactiveSignOutStarted = useRef(false);
   const rawUser = session?.user as RawSessionUser | undefined;
-  const user: CurrentUser | null = rawUser?.id
-    ? {
-        id: rawUser.id,
-        name: rawUser.name?.trim() || rawUser.email?.trim() || "WeCare user",
-        email: rawUser.email?.trim() || "",
-        image: rawUser.image?.trim() || null,
-        role: normalizeRole(rawUser.role),
-      }
-    : null;
+  const isInactive = rawUser?.isActive === false;
+  const user: CurrentUser | null =
+    rawUser?.id && !isInactive
+      ? {
+          id: rawUser.id,
+          name:
+            rawUser.name?.trim() || rawUser.email?.trim() || "WeCare user",
+          email: rawUser.email?.trim() || "",
+          image: rawUser.image?.trim() || null,
+          role: normalizeRole(rawUser.role),
+        }
+      : null;
+
+  useEffect(() => {
+    if (!isInactive || inactiveSignOutStarted.current) {
+      return;
+    }
+
+    inactiveSignOutStarted.current = true;
+    void authClient
+      .signOut()
+      .catch(() => undefined)
+      .finally(async () => {
+        clearAuthToken();
+        await refetch().catch(() => undefined);
+        inactiveSignOutStarted.current = false;
+      });
+  }, [isInactive, refetch]);
 
   const logout = useCallback(
     async (redirectTo: LogoutDestination = "/") => {
