@@ -149,6 +149,18 @@ export function AdminDashboard() {
     setBusy(null);
   }
 
+  async function handleDeleteSpecialty(specialtyId: string) {
+    setBusy(`specialty-${specialtyId}`);
+    const result = await workspaceService.adminDeleteSpecialty(specialtyId);
+    if (result.success) {
+      toast.success("Specialty deleted.");
+      await loadAll();
+    } else {
+      toast.error(result.error.message || "Unable to delete specialty.");
+    }
+    setBusy(null);
+  }
+
   async function handleAddSpecialty(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!newSpecialty.trim()) return;
@@ -226,6 +238,28 @@ export function AdminDashboard() {
                       {doctor.department?.name ?? "No department"} · ${doctor.consultationFee}
                     </p>
                     <Badge variant="outline" className="mt-1 capitalize">{doctor.verificationStatus}</Badge>
+                    <div className="mt-1.5 flex flex-wrap gap-3 text-xs">
+                      {doctor.licenseDocumentUrl || doctor.licenseUrl ? (
+                        <a
+                          className="font-medium text-brand-800 underline-offset-4 hover:underline"
+                          href={doctor.licenseDocumentUrl ?? doctor.licenseUrl ?? undefined}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          View license document
+                        </a>
+                      ) : null}
+                      {doctor.certificateUrl ? (
+                        <a
+                          className="font-medium text-brand-800 underline-offset-4 hover:underline"
+                          href={doctor.certificateUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          View certificate
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <Button type="button" size="sm" disabled={busy === `doctor-${doctor.id}`} onClick={() => void reviewDoctor(doctor, true)}>
@@ -321,7 +355,18 @@ export function AdminDashboard() {
             {specialties.map((specialty) => (
               <li key={specialty.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span>{specialty.name}</span>
-                <span className="text-xs text-muted-foreground">{specialty.department?.name ?? "No department"}</span>
+                <span className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">{specialty.department?.name ?? "No department"}</span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy === `specialty-${specialty.id}`}
+                    onClick={() => void handleDeleteSpecialty(specialty.id)}
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                  </Button>
+                </span>
               </li>
             ))}
           </ul>

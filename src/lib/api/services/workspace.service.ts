@@ -454,4 +454,14 @@ export const workspaceService = {
       (response) => response.specialty
     );
   },
+
+  adminDeleteSpecialty(
+    specialtyId: string,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<unknown>> {
+    return mapApiResult(
+      apiClient.delete(`/admin/specialties/${encodeURIComponent(specialtyId)}`, options),
+      (response) => response
+    );
+  },
 };
