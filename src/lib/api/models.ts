@@ -550,6 +550,33 @@ export interface PaymentReceiptResponse {
   payment: Payment;
 }
 
+export interface PaymentCheckoutInput {
+  appointmentId: string;
+}
+
+export interface PaymentCheckoutResponse {
+  success: true;
+  message?: string;
+  checkoutUrl?: string;
+  url?: string;
+  sessionId?: string | null;
+  bookingReference?: string | null;
+  payment: Payment;
+}
+
+export interface PaymentCheckoutResult {
+  checkoutUrl: string;
+  sessionId: string | null;
+  bookingReference: string | null;
+  payment: Payment;
+  message: string;
+}
+
+export interface PaymentResponse {
+  success: true;
+  payment: Payment;
+}
+
 export interface PrescriptionMedication {
   name: string | null;
   dosage: string | null;

@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   CircleAlert,
   Clock3,
+  CreditCard,
   Loader2,
   MapPin,
   RotateCcw,
@@ -43,7 +44,12 @@ import type {
 } from "@/lib/api/models";
 import { appointmentsService } from "@/lib/api/services/appointments.service";
 import { doctorsService } from "@/lib/api/services/doctors.service";
+import { paymentsService } from "@/lib/api/services/payments.service";
 import { slotsService } from "@/lib/api/services/slots.service";
+import {
+  redirectToStripeCheckout,
+  savePaymentReturnHints,
+} from "@/lib/payment-return-hints";
 import { cn } from "@/lib/utils";
 
 function formatSlotDate(value: string): string {
@@ -127,6 +133,8 @@ export function BookingClient() {
   const [isBooking, setIsBooking] = useState(false);
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [bookedSlot, setBookedSlot] = useState<AppointmentSlot | null>(null);
+  const [isStartingCheckout, setIsStartingCheckout] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   useEffect(() => {
     if (doctorId) {
@@ -142,6 +150,17 @@ export function BookingClient() {
       });
     }
   }, [doctorId, loadSlots, modeFilter]);
+
+  useEffect(() => {
+    function handlePageShow() {
+      setIsStartingCheckout(false);
+    }
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, []);
 
   const doctorLoading = doctorStatus === "idle" || doctorStatus === "loading";
   const slotsLoading = slotsStatus === "idle" || slotsStatus === "loading";
@@ -203,10 +222,67 @@ export function BookingClient() {
     setFormErrorTitle("Unable to book appointment");
   }
 
+  async function startCheckout(appointmentId: string): Promise<boolean> {
+    if (isStartingCheckout) {
+      return false;
+    }
+
+    setIsStartingCheckout(true);
+    setCheckoutError(null);
+    let redirected = false;
+
+    try {
+      const result = await paymentsService.createCheckout({ appointmentId });
+
+      if (!result.success) {
+        setCheckoutError(
+          result.error.message ||
+            "Unable to start Stripe Checkout for this appointment."
+        );
+        return false;
+      }
+
+      if (!result.data.checkoutUrl) {
+        setCheckoutError(
+          "WeCare-Server did not return a Stripe Checkout URL for this appointment."
+        );
+        return false;
+      }
+
+      savePaymentReturnHints({
+        appointmentId,
+        paymentId: result.data.payment.id,
+        sessionId: result.data.sessionId ?? undefined,
+      });
+
+      redirected = redirectToStripeCheckout(result.data.checkoutUrl);
+      if (!redirected) {
+        setCheckoutError(
+          "The Stripe Checkout URL returned by WeCare-Server was not valid."
+        );
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      setCheckoutError(
+        error instanceof Error
+          ? error.message
+          : "Unable to start Stripe Checkout for this appointment."
+      );
+      return false;
+    } finally {
+      if (!redirected) {
+        setIsStartingCheckout(false);
+      }
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
     setFormErrorTitle("Unable to book appointment");
+    setCheckoutError(null);
 
     if (!selectedSlotId) {
       setFormError("Choose an available appointment time to continue.");
@@ -264,6 +340,7 @@ export function BookingClient() {
 
       setAppointment(result.data);
       setBookedSlot(slot);
+      await startCheckout(result.data._id);
     } catch (error) {
       setFormErrorTitle("Unable to book appointment");
       setFormError(
@@ -285,16 +362,32 @@ export function BookingClient() {
           className="rounded-panel border border-brand-200 bg-brand-50 p-5 text-brand-900 sm:p-7"
         >
           <div className="flex items-start gap-3">
-            <CheckCircle2
-              className="mt-0.5 size-6 shrink-0 text-brand-700"
-              aria-hidden="true"
-            />
+            {isStartingCheckout && !checkoutError ? (
+              <Loader2
+                className="mt-0.5 size-6 shrink-0 animate-spin text-brand-700"
+                aria-hidden="true"
+              />
+            ) : checkoutError ? (
+              <CircleAlert
+                className="mt-0.5 size-6 shrink-0 text-destructive"
+                aria-hidden="true"
+              />
+            ) : (
+              <CheckCircle2
+                className="mt-0.5 size-6 shrink-0 text-brand-700"
+                aria-hidden="true"
+              />
+            )}
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">
-                Appointment booked
+                {isStartingCheckout && !checkoutError
+                  ? "Opening secure Stripe Checkout"
+                  : checkoutError
+                    ? "Appointment reserved — payment not started"
+                    : "Appointment reserved"}
               </h1>
               <p className="mt-2 text-sm leading-6 text-brand-800">
-                Your appointment with {name} is{" "}
+                Your appointment with {name} is saved with status{" "}
                 <span className="font-semibold">
                   {appointment.status}
                 </span>
@@ -310,10 +403,49 @@ export function BookingClient() {
               <p className="mt-2 font-mono text-xs text-brand-800/80">
                 Appointment ID: {appointment._id}
               </p>
+              {typeof appointment.consultationFee === "number" &&
+              appointment.consultationFee > 0 ? (
+                <p className="mt-2 text-sm leading-6 text-brand-800">
+                  Amount due:{" "}
+                  <span className="font-semibold">
+                    {formatConsultationFee(appointment.consultationFee)}
+                  </span>
+                </p>
+              ) : null}
+              {checkoutError ? (
+                <div className="mt-4">
+                  <FormAlert
+                    title="Unable to start payment"
+                    message={checkoutError}
+                  />
+                </div>
+              ) : isStartingCheckout ? (
+                <p className="mt-3 text-sm leading-6 text-brand-800">
+                  Redirecting to Stripe Checkout to complete payment. Your
+                  appointment is not marked paid until WeCare-Server verifies
+                  the Stripe payment.
+                </p>
+              ) : (
+                <p className="mt-3 text-sm leading-6 text-brand-800">
+                  Continue to Stripe Checkout to complete payment for this
+                  appointment.
+                </p>
+              )}
             </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild>
+            {!isStartingCheckout ? (
+              <Button
+                type="button"
+                onClick={() => {
+                  void startCheckout(appointment._id);
+                }}
+              >
+                <CreditCard className="size-4" aria-hidden="true" />
+                {checkoutError ? "Try payment again" : "Continue to payment"}
+              </Button>
+            ) : null}
+            <Button asChild variant={checkoutError ? "default" : "outline"}>
               <Link href={appointmentsHref}>View my appointments</Link>
             </Button>
             <Button asChild variant="outline">
@@ -537,8 +669,9 @@ export function BookingClient() {
           {availableSlots.length > 0 ? (
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
               <p className="max-w-sm text-xs leading-5 text-muted-foreground">
-                Booking confirms the selected slot with WeCare-Server and
-                requires a patient account.
+                WeCare-Server reserves the selected slot, then redirects you to
+                secure Stripe Checkout to complete payment. Payment is verified
+                by the backend before it is marked paid.
               </p>
               <Button type="submit" disabled={isBooking}>
                 {isBooking ? (
@@ -547,9 +680,9 @@ export function BookingClient() {
                     aria-hidden="true"
                   />
                 ) : (
-                  <CalendarCheck2 className="size-4" aria-hidden="true" />
+                  <CreditCard className="size-4" aria-hidden="true" />
                 )}
-                {isBooking ? "Booking appointment..." : "Confirm appointment"}
+                {isBooking ? "Reserving appointment..." : "Continue to payment"}
               </Button>
             </div>
           ) : null}
@@ -616,8 +749,9 @@ export function BookingClient() {
               Booking is patient-only
             </h2>
             <p className="mt-2 text-sm leading-6 text-brand-50/70">
-              Appointments are stored and confirmed by WeCare-Server. Operators
-              and administrators manage schedules from their own workspaces.
+              Appointments are stored and confirmed by WeCare-Server. Payment
+              is completed on Stripe Checkout and verified by the backend
+              before it appears as paid.
             </p>
           </div>
         </aside>

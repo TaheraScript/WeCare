@@ -44,7 +44,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { useApiAction } from "@/hooks/use-api-action";
 import type { AppointmentStatus } from "@/lib/api/models";
 import { appointmentsService } from "@/lib/api/services/appointments.service";
-import { workspaceService } from "@/lib/api/services/workspace.service";
+import { paymentsService } from "@/lib/api/services/payments.service";
+import {
+  redirectToStripeCheckout,
+  savePaymentReturnHints,
+} from "@/lib/payment-return-hints";
 import { cn } from "@/lib/utils";
 
 const appointmentStatusConfig: Record<
@@ -217,18 +221,45 @@ export function PatientAppointmentsSection() {
   }
 
   async function handlePay(appointmentId: string) {
+    if (payingId) {
+      return;
+    }
+
     setPayingId(appointmentId);
     try {
-      const result = await workspaceService.createCheckout(appointmentId);
+      const result = await paymentsService.createCheckout({ appointmentId });
+
       if (!result.success) {
-        toast.error(result.error.message || "Unable to start checkout.");
+        toast.error(
+          result.error.message || "Unable to start Stripe Checkout."
+        );
         return;
       }
+
       if (!result.data.checkoutUrl) {
-        toast.error("Checkout URL was not returned.");
+        toast.error(
+          "WeCare-Server did not return a Stripe Checkout URL for this appointment."
+        );
         return;
       }
-      window.location.href = result.data.checkoutUrl;
+
+      savePaymentReturnHints({
+        appointmentId,
+        paymentId: result.data.payment.id,
+        sessionId: result.data.sessionId ?? undefined,
+      });
+
+      if (!redirectToStripeCheckout(result.data.checkoutUrl)) {
+        toast.error(
+          "The Stripe Checkout URL returned by WeCare-Server was not valid."
+        );
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to start Stripe Checkout."
+      );
     } finally {
       setPayingId(null);
     }
