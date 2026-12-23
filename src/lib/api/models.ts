@@ -159,6 +159,8 @@ export interface Doctor {
     id: string;
     name: string | null;
     image: string | null;
+    email?: string | null;
+    phone?: string | null;
   } | null;
   department: {
     id: string;
@@ -728,4 +730,164 @@ export interface DepartmentResponse {
   success: true;
   message?: string;
   department: Department;
+}
+
+export interface SpecialtyCreateInput {
+  name: string;
+  department?: string | null;
+  description?: string | null;
+  isActive?: boolean;
+}
+
+export interface SpecialtyUpdateInput {
+  name?: string;
+  department?: string | null;
+  description?: string | null;
+  isActive?: boolean;
+}
+
+export interface SpecialtyResponse {
+  success: true;
+  message?: string;
+  specialty: Specialty;
+}
+
+export interface AdminTopSpecialty {
+  specialty: string;
+  appointmentCount: number;
+  doctorCount: number;
+}
+
+export interface AdminUserRoleCounts {
+  patient: number;
+  operator: number;
+  admin: number;
+}
+
+export interface AdminAnalyticsUsers {
+  totalUsers: number;
+  activeUsers: number;
+  suspendedUsers: number;
+  byRole: AdminUserRoleCounts;
+}
+
+export interface AdminAnalytics {
+  totalRevenue: number;
+  paidTransactions: number;
+  totalUsers: number;
+  activeUsers: number;
+  suspendedUsers: number;
+  totalAppointments: number;
+  activeAppointments: number;
+  completedAppointments: number;
+  cancelledAppointments: number;
+  topSpecialties: AdminTopSpecialty[];
+  users: AdminAnalyticsUsers | null;
+  generatedAt: string;
+}
+
+export interface AdminAnalyticsResponse {
+  success: true;
+  analytics?: Partial<AdminAnalytics>;
+  totalRevenue?: number;
+  paidTransactions?: number;
+  totalUsers?: number;
+  activeUsers?: number;
+  suspendedUsers?: number;
+  totalAppointments?: number;
+  activeAppointments?: number;
+  completedAppointments?: number;
+  cancelledAppointments?: number;
+  topSpecialties?: AdminTopSpecialty[];
+  users?: AdminAnalyticsUsers | null;
+  generatedAt?: string;
+}
+
+export interface AdminDoctorApplicationsResponse {
+  success: true;
+  count: number;
+  applications: Doctor[];
+  doctors: Doctor[];
+}
+
+export interface AdminDoctorApplicationResponse {
+  success: true;
+  message?: string;
+  doctor: Doctor;
+  application?: Doctor;
+}
+
+export interface AdminDoctorReviewInput {
+  verificationNote?: string | null;
+  rejectionReason?: string | null;
+}
+
+export interface AdminUserListParams {
+  search?: string;
+  role?: UserRole;
+  status?: "active" | "suspended";
+}
+
+export interface AdminUserRoleInput {
+  role: UserRole;
+}
+
+export interface AdminUserListResponse {
+  success: true;
+  count: number;
+  users: Profile[];
+}
+
+export interface AdminUserResponse {
+  success: true;
+  message?: string;
+  user: Profile;
+}
+
+export interface AdminTransactionParty {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+}
+
+export interface AdminTransactionDoctor {
+  id: string;
+  specialization: string | null;
+  location: string | null;
+}
+
+export interface AdminTransaction {
+  id: string;
+  appointmentId: string | null;
+  patientId: string | null;
+  doctorId: string | null;
+  amount: number;
+  currency: string;
+  method: PaymentMethod | null;
+  status: PaymentStatus;
+  transactionId: string | null;
+  paidAt: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  appointmentStatus: AppointmentStatus | null;
+  patient: AdminTransactionParty | null;
+  doctor: AdminTransactionDoctor | null;
+}
+
+export interface AdminTransactionsParams {
+  status?: PaymentStatus;
+  method?: PaymentMethod;
+  appointmentId?: string;
+  patientId?: string;
+  transactionId?: string;
+  from?: string;
+  to?: string;
+  limit?: number;
+}
+
+export interface AdminTransactionsResponse {
+  success: true;
+  count: number;
+  transactions: AdminTransaction[];
+  payments: AdminTransaction[];
 }
