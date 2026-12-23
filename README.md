@@ -112,7 +112,7 @@ Browser (we-care-gamma-bay.vercel.app)
 - **PDF:** jsPDF
 - **Theme:** Custom `ThemeProvider` with local storage, system preference, and no-flash inline script
 - **Deployment:** Vercel (Next.js framework preset)
-- **Node.js:** `>=20.9.0`
+- **Node.js:** `22.x` (Next.js requires at least 20.9; the Vercel project is pinned to Node 22)
 
 ## Project Structure
 
@@ -162,7 +162,7 @@ src/
 
 ## Prerequisites
 
-- Node.js **20.9 or newer** (see `engines` in `package.json`)
+- Node.js **22.x** (Next.js requires at least 20.9; `package.json` pins Vercel to Node 22)
 - npm
 - A running WeCare-Server instance (local or deployed) with MongoDB configured
 
@@ -253,7 +253,7 @@ If a custom domain is added, update `NEXT_PUBLIC_APP_URL`, server `CORS_ORIGIN`,
 
 ## Production Deployment on Vercel
 
-The client is a standard Next.js project (`vercel.json` declares `"framework": "nextjs"`). The Vercel project is linked locally in `.vercel/` (ignored by Git).
+The client is a standard Next.js project (`vercel.json` declares `"framework": "nextjs"`). The Vercel project is linked locally in `.vercel/` (ignored by Git). `.vercelignore` excludes `.env`, `.env.*`, `.vercel`, `.next`, and `node_modules` so local environment files and secrets are never uploaded with a CLI deployment.
 
 ### 1. Configure client production environment variables
 
@@ -349,7 +349,7 @@ Admin accounts cannot be registered publicly.
 
 ## Security Notes
 
-- No secrets are stored in this repository. `.env*` is ignored except `.env.example`.
+- No secrets are stored in this repository. `.env*` is ignored except `.env.example`; `.vercelignore` keeps local env files out of Vercel CLI deployments.
 - Only `NEXT_PUBLIC_*` variables are exposed to the browser; server credentials must stay in the WeCare-Server Vercel project.
 - Payment confirmation is verified from backend records, never from redirect parameters alone.
 - Client route guards improve navigation UX, but all sensitive endpoints are protected by WeCare-Server authentication and role middleware.
