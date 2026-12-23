@@ -5,6 +5,7 @@ import type {
   Department,
   Doctor,
   Specialty,
+  SupportTicket,
 } from "../models";
 import { mapApiResult } from "../result";
 import type { ApiResult, ApiServiceOptions } from "../types";
@@ -462,6 +463,30 @@ export const workspaceService = {
     return mapApiResult(
       apiClient.delete(`/admin/specialties/${encodeURIComponent(specialtyId)}`, options),
       (response) => response
+    );
+  },
+
+  adminSupportTickets(
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<SupportTicket[]>> {
+    return mapApiResult(
+      apiClient.get<{ tickets: SupportTicket[] }>("/admin/support-tickets", options),
+      (response) => response.tickets
+    );
+  },
+
+  adminUpdateSupportTicket(
+    ticketId: string,
+    updates: { status?: SupportTicket["status"]; adminResponse?: string | null },
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<SupportTicket>> {
+    return mapApiResult(
+      apiClient.patch<{ ticket: SupportTicket }>(
+        `/admin/support-tickets/${encodeURIComponent(ticketId)}`,
+        updates,
+        options
+      ),
+      (response) => response.ticket
     );
   },
 };

@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Department, Doctor, Specialty } from "@/lib/api/models";
+import type { Department, Doctor, Specialty, SupportTicket } from "@/lib/api/models";
 import { adminService } from "@/lib/api/services/admin.service";
 import {
   workspaceService,
@@ -41,6 +41,7 @@ export function AdminDashboard() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
   const [transactions, setTransactions] = useState<AuditTransaction[]>([]);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,14 +59,16 @@ export function AdminDashboard() {
       workspaceService.adminDepartments(),
       workspaceService.adminSpecialties(),
       workspaceService.adminTransactions(),
+      workspaceService.adminSupportTickets(),
     ]);
-    const [analyticsR, appsR, usersR, deptsR, specsR, txR] = results;
+    const [analyticsR, appsR, usersR, deptsR, specsR, txR, ticketsR] = results;
     if (analyticsR.success) setAnalytics(analyticsR.data);
     if (appsR.success) setApplications(appsR.data);
     if (usersR.success) setUsers(usersR.data);
     if (deptsR.success) setDepartments(deptsR.data);
     if (specsR.success) setSpecialties(specsR.data);
     if (txR.success) setTransactions(txR.data);
+    if (ticketsR.success) setTickets(ticketsR.data);
     const failed = results.find((result) => !result.success);
     if (failed && !failed.success) setError(failed.error.message);
     setIsLoading(false);
@@ -122,6 +125,26 @@ export function AdminDashboard() {
     setBusy(null);
   }
 
+  async function advanceTicket(ticket: SupportTicket) {
+    const nextStatus: Record<string, SupportTicket["status"]> = {
+      open: "in_progress",
+      in_progress: "resolved",
+      resolved: "closed",
+      closed: "closed",
+    };
+    const status = nextStatus[ticket.status] ?? "resolved";
+    setBusy(`ticket-${ticket.id}`);
+    const result = await workspaceService.adminUpdateSupportTicket(ticket.id, {
+      status,
+    });
+    if (result.success) {
+      toast.success(`Ticket marked ${status.replace("_", " ")}.`);
+      await loadAll();
+    } else {
+      toast.error(result.error.message || "Unable to update ticket.");
+    }
+    setBusy(null);
+  }
   async function handleAddDepartment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!newDepartment.trim()) return;
@@ -410,6 +433,42 @@ export function AdminDashboard() {
           </div>
         )}
       </div>
-    </section>
+
+      <div className="mt-8 rounded-panel border border-border bg-card p-5">
+        <h2 className="text-lg font-semibold tracking-tight">Support tickets</h2>
+        {tickets.length === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">No support tickets submitted yet.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border">
+            {tickets.map((ticket) => (
+              <li key={ticket.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="font-medium">{ticket.subject ?? "Support request"}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {ticket.name ?? "Unknown"} Â· {ticket.email ?? "No email"}
+                  </p>
+                  <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{ticket.message}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="capitalize">
+                    {ticket.status.replace("_", " ")}
+                  </Badge>
+                  {ticket.status !== "closed" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={busy === `ticket-${ticket.id}`}
+                      onClick={() => void advanceTicket(ticket)}
+                    >
+                      Advance status
+                    </Button>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>    </section>
   );
 }
