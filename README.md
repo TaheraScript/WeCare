@@ -92,7 +92,7 @@ Production environment variables are configured in the Vercel project (`we-care`
 
 ```text
 src/
-  app/                  App Router pages, layouts, API auth handler
+  app/                  App Router pages, layouts, API auth proxy rewrite
   components/           UI primitives, layout, home, auth, specialists, dashboards
   hooks/                Reusable hooks (API action state, current user)
   lib/
@@ -115,7 +115,7 @@ All backend requests go through `src/lib/api/client.ts` using `NEXT_PUBLIC_API_U
 ## Authentication and Route Protection
 
 - `AuthProvider` wraps the app and keeps Better Auth session state across reloads.
-- `src/app/api/auth/[...all]/route.ts` proxies `/api/auth/*` to the WeCare Server so sessions, registration, role selection, and JWT issuance use the server's Better Auth instance.
+- `next.config.ts` rewrites `/api/auth/:path*` to the WeCare Server so sessions, registration, role selection, and JWT issuance use the server's Better Auth instance.
 - Role dashboards: `/dashboard/patient`, `/dashboard/operator`, `/dashboard/admin` (also `/patient/dashboard`, `/operator/dashboard`, `/admin/dashboard`).
 - Unauthenticated users are redirected to `/login?next=<path>` and returned to the requested page after login.
 - Authenticated users visiting another role's dashboard see a 403 access-denied state.
