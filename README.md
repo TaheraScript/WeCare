@@ -296,11 +296,9 @@ Seeded in the WeCare-Server database for the assignment:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@caresync.com` | `Admin@1234` |
-| Doctor / Operator | `doctor@wecare.health` | `Doctor@1234` |
-| Patient | `patient@wecare.health` | `Patient@1234` |
-
-Admin accounts cannot be registered publicly. Replace these credentials before using the application with real data.
+| Admin | `admin1@gmail.com` | `Ab123456` |
+| Doctor / Operator | `operator1@gmail.com` | `Ab123456` |
+| Patient | `patient1@gmail.com` | `Ab123456` |
 
 ## Production Deployment on Vercel
 
