@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useApiAction } from "@/hooks/use-api-action";
 import { departmentsService } from "@/lib/api/services/departments.service";
 import { doctorsService } from "@/lib/api/services/doctors.service";
-import { cn } from "@/lib/utils";
+import { testimonialsService } from "@/lib/api/services/testimonials.service";
 
 export function TrustMetrics() {
   const {
@@ -20,6 +20,11 @@ export function TrustMetrics() {
     status: departmentsStatus,
     data: departments,
   } = useApiAction(departmentsService.list);
+  const {
+    execute: loadTestimonials,
+    status: testimonialsStatus,
+    data: testimonialsData,
+  } = useApiAction(testimonialsService.list);
 
   useEffect(() => {
     void loadDoctors({ verified: true, limit: 100 });
@@ -29,6 +34,12 @@ export function TrustMetrics() {
     void loadDepartments();
   }, [loadDepartments]);
 
+  useEffect(() => {
+    void loadTestimonials();
+  }, [loadTestimonials]);
+
+  const summary =
+    testimonialsStatus === "success" ? testimonialsData?.summary : undefined;
   const doctorsCount =
     doctorsStatus === "success" && doctors
       ? doctors.length >= 100
@@ -39,10 +50,38 @@ export function TrustMetrics() {
     departmentsStatus === "success" && departments
       ? String(departments.length)
       : null;
+  const consultationsCount = summary
+    ? summary.totalConsultations.toLocaleString("en-US")
+    : null;
+  const satisfactionValue = summary
+    ? summary.totalFeedback > 0 && summary.satisfactionRate !== null
+      ? `${summary.satisfactionRate}%`
+      : "New"
+    : null;
   const hasError =
-    doctorsStatus === "error" || departmentsStatus === "error";
+    doctorsStatus === "error" ||
+    departmentsStatus === "error" ||
+    testimonialsStatus === "error";
 
   const metrics = [
+    {
+      label: "Consultations",
+      value: consultationsCount,
+      failed: testimonialsStatus === "error",
+      note: "Confirmed, in-progress, and completed appointments recorded by WeCare-Server.",
+    },
+    {
+      label: "Patient satisfaction",
+      value: satisfactionValue,
+      failed: testimonialsStatus === "error",
+      note: summary
+        ? summary.totalFeedback > 0
+          ? `Share of 4-5 star ratings across ${summary.totalFeedback} ${
+              summary.totalFeedback === 1 ? "review" : "reviews"
+            }.`
+          : "Shown after patients rate completed visits."
+        : "Computed from patient feedback stored by WeCare-Server.",
+    },
     {
       label: "Verified specialists",
       value: doctorsCount,
@@ -55,17 +94,12 @@ export function TrustMetrics() {
       failed: departmentsStatus === "error",
       note: "Active departments returned by the API.",
     },
-    {
-      label: "Role-aware workspaces",
-      value: "3",
-      failed: false,
-      note: "Patient, Doctor / Operator, and Admin routes.",
-    },
   ];
 
   function retryMetrics() {
     void loadDoctors({ verified: true, limit: 100 });
     void loadDepartments();
+    void loadTestimonials();
   }
 
   return (
@@ -78,16 +112,12 @@ export function TrustMetrics() {
           WeCare trust metrics
         </h2>
 
-        <div className="overflow-hidden rounded-panel border border-border bg-card">
-          <dl className="grid sm:grid-cols-3">
-            {metrics.map((metric, index) => (
+        <div className="overflow-hidden rounded-panel border border-border bg-border">
+          <dl className="grid gap-px sm:grid-cols-2 lg:grid-cols-4">
+            {metrics.map((metric) => (
               <div
                 key={metric.label}
-                className={cn(
-                  "flex flex-col gap-2 px-5 py-6 sm:px-7 sm:py-7",
-                  index > 0 &&
-                    "border-t border-border sm:border-t-0 sm:border-l"
-                )}
+                className="flex flex-col gap-2 bg-card px-5 py-6 sm:px-7 sm:py-7"
               >
                 <dt className="text-sm font-medium text-muted-foreground">
                   {metric.label}
@@ -115,8 +145,8 @@ export function TrustMetrics() {
           </dl>
 
           {hasError ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-muted-foreground sm:px-7">
-              <p>Live directory counts are temporarily unavailable.</p>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-5 py-3 text-xs text-muted-foreground sm:px-7">
+              <p>Some live metrics are temporarily unavailable.</p>
               <Button
                 type="button"
                 variant="ghost"

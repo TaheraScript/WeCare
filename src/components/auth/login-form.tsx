@@ -68,7 +68,6 @@ export function LoginForm() {
         email: email.trim(),
         password,
         rememberMe: true,
-        callbackURL: redirectTo,
       });
 
       if (result.error) {

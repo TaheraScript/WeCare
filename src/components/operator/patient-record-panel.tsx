@@ -6,12 +6,15 @@ import {
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
+  Download,
   FileText,
   History,
+  Loader2,
   Pill,
   Stethoscope,
   UserRound,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { AppointmentStatusBadge } from "@/components/operator/appointment-status";
 import {
@@ -26,10 +29,12 @@ import {
 } from "@/components/patient/patient-format";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type {
   ConsultationNote,
   Prescription,
 } from "@/lib/api/models";
+import { consultationsService } from "@/lib/api/services/consultations.service";
 import { cn } from "@/lib/utils";
 
 function getPatientInitials(name: string | null | undefined): string {
@@ -65,6 +70,49 @@ function RecordedConsultation({
 }: {
   consultation: ConsultationNote;
 }) {
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  async function handleDownload() {
+    if (isDownloading) {
+      return;
+    }
+
+    setIsDownloading(true);
+    try {
+      const result = await consultationsService.download(consultation.id);
+
+      if (!result.success || typeof result.data !== "string") {
+        toast.error(
+          !result.success
+            ? result.error.message || "Unable to download consultation note."
+            : "Unable to download consultation note."
+        );
+        return;
+      }
+
+      const blob = new Blob([result.data], {
+        type: "text/plain;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `consultation-note-${consultation.id}.txt`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Consultation note downloaded.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to download consultation note."
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  }
+
   return (
     <div className="rounded-panel border border-brand-200 bg-brand-50/60 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -113,9 +161,27 @@ function RecordedConsultation({
           </div>
         ) : null}
       </dl>
-      <p className="mt-3 border-t border-brand-200/70 pt-3 text-xs text-muted-foreground">
-        A consultation note already exists for this appointment.
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-brand-200/70 pt-3">
+        <p className="text-xs text-muted-foreground">
+          A consultation note already exists for this appointment.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isDownloading}
+          onClick={() => {
+            void handleDownload();
+          }}
+        >
+          {isDownloading ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Download className="size-4" aria-hidden="true" />
+          )}
+          {isDownloading ? "Downloading..." : "Download note"}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -230,7 +296,7 @@ export function PatientRecordPanel({
     }
   }
 
-  const { appointment, slot, patient, history } = entry;
+  const { appointment, slot, patient, history, historyError } = entry;
   const patientName = patient?.name?.trim() || "Patient name unavailable";
   const patientImage = patient?.image?.trim() || undefined;
   const existingConsultation =
@@ -405,6 +471,7 @@ export function PatientRecordPanel({
           <p className="mt-3 rounded-panel border border-dashed border-border bg-background px-4 py-3 text-sm text-muted-foreground">
             Patient history could not be loaded from WeCare-Server for this
             appointment.
+            {historyError ? ` ${historyError}` : ""}
           </p>
         )}
       </div>

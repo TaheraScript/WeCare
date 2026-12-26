@@ -14,8 +14,10 @@ import {
 
 import { FormAlert } from "@/components/auth/form-alert";
 import {
+  AppointmentAttendanceBadge,
   AppointmentStatusBadge,
   getAppointmentStatusLabel,
+  getAttendanceLabel,
   getProgressAction,
 } from "@/components/operator/appointment-status";
 import {
@@ -35,7 +37,10 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useApiAction } from "@/hooks/use-api-action";
-import type { AppointmentStatus } from "@/lib/api/models";
+import type {
+  AppointmentAttendance,
+  AppointmentStatus,
+} from "@/lib/api/models";
 import { appointmentsService } from "@/lib/api/services/appointments.service";
 import { cn } from "@/lib/utils";
 
@@ -153,10 +158,10 @@ export function OperatorQueueSection({
         );
 
   const selectedEntry =
-    sortedEntries.find(
+    filteredEntries.find(
       (entry) => entry.appointment._id === selectedId
     ) ??
-    sortedEntries[0] ??
+    filteredEntries[0] ??
     null;
 
   async function handleProgress(
@@ -199,6 +204,52 @@ export function OperatorQueueSection({
           error instanceof Error
             ? error.message
             : "Unable to update this appointment.",
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  async function handleAttendance(
+    entry: OperatorQueueEntry,
+    attendance: AppointmentAttendance
+  ) {
+    if (updatingId) {
+      return;
+    }
+
+    setUpdatingId(entry.appointment._id);
+    setProgressError(null);
+    setProgressNotice(null);
+
+    try {
+      const result = await appointmentsService.updateAttendance(
+        entry.appointment._id,
+        { attendance }
+      );
+
+      if (!result.success) {
+        setProgressError({
+          appointmentId: entry.appointment._id,
+          message:
+            result.error.message ||
+            "Unable to update attendance. Please try again.",
+        });
+        return;
+      }
+
+      setProgressNotice(
+        `Patient marked ${getAttendanceLabel(attendance).toLowerCase()}.`
+      );
+      await loadQueue();
+      onAppointmentUpdated?.();
+    } catch (error) {
+      setProgressError({
+        appointmentId: entry.appointment._id,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to update attendance.",
       });
     } finally {
       setUpdatingId(null);
@@ -421,6 +472,9 @@ export function OperatorQueueSection({
                               <AppointmentStatusBadge
                                 status={appointment.status}
                               />
+                              <AppointmentAttendanceBadge
+                                attendance={appointment.attendance}
+                              />
                             </div>
                             <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
                               <CalendarDays
@@ -487,6 +541,46 @@ export function OperatorQueueSection({
                             />
                             View patient record
                           </Button>
+                          {appointment.status !== "cancelled" &&
+                          (appointment.attendance ?? "pending") !==
+                            "present" ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={Boolean(updatingId)}
+                              onClick={() => {
+                                void handleAttendance(entry, "present");
+                              }}
+                            >
+                              <CheckCircle2
+                                className="size-4"
+                                aria-hidden="true"
+                              />
+                              {updatingId === appointment._id
+                                ? "Updating..."
+                                : "Mark present"}
+                            </Button>
+                          ) : null}
+                          {appointment.status !== "cancelled" &&
+                          (appointment.attendance ?? "pending") !==
+                            "absent" ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={Boolean(updatingId)}
+                              onClick={() => {
+                                void handleAttendance(entry, "absent");
+                              }}
+                            >
+                              <CircleAlert
+                                className="size-4"
+                                aria-hidden="true"
+                              />
+                              Mark absent
+                            </Button>
+                          ) : null}
                           {progressAction ? (
                             <Button
                               type="button"

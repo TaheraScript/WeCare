@@ -1,8 +1,10 @@
 import { apiClient } from "../client";
 import type {
   Appointment,
+  AppointmentAttendanceUpdateInput,
   AppointmentCancelInput,
   AppointmentCreateInput,
+  AppointmentFeedbackInput,
   AppointmentResponse,
   AppointmentsResponse,
   AppointmentStatusUpdateInput,
@@ -59,6 +61,36 @@ export const appointmentsService = {
     return mapApiResult(
       apiClient.patch<AppointmentResponse>(
         `/appointments/${encodeURIComponent(appointmentId)}/cancel`,
+        input,
+        options
+      ),
+      (response) => response.appointment
+    );
+  },
+
+  submitFeedback(
+    appointmentId: string,
+    input: AppointmentFeedbackInput,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<Appointment>> {
+    return mapApiResult(
+      apiClient.patch<AppointmentResponse>(
+        `/appointments/${encodeURIComponent(appointmentId)}/feedback`,
+        input,
+        options
+      ),
+      (response) => response.appointment
+    );
+  },
+
+  updateAttendance(
+    appointmentId: string,
+    input: AppointmentAttendanceUpdateInput,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<Appointment>> {
+    return mapApiResult(
+      apiClient.patch<AppointmentResponse>(
+        `/appointments/${encodeURIComponent(appointmentId)}/attendance`,
         input,
         options
       ),

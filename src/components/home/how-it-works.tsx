@@ -1,23 +1,23 @@
 const steps = [
   {
-    title: "Search by specialty and city",
+    title: "Find Doctor",
     description:
-      "Choose the care area you need and enter your city to see matching verified specialists.",
+      "Search verified specialists by specialty and city, then compare real profiles, experience, and consultation fees.",
   },
   {
-    title: "Compare verified specialists",
+    title: "Pick Slot",
     description:
-      "Review specialty, department, location, experience, and consultation fee from real WeCare profiles.",
+      "Choose an available appointment slot that fits your schedule and your preferred in-person or online consultation mode.",
   },
   {
-    title: "Coordinate a visit",
+    title: "Instant Payment",
     description:
-      "Use the appointment and schedule workflow to find a time that works for you and the care team.",
+      "Confirm your booking with a secure online payment through Stripe checkout and receive your payment confirmation.",
   },
   {
-    title: "Keep care in one place",
+    title: "Get Consultation",
     description:
-      "Return to your workspace for appointments, profile details, and the next step whenever you need it.",
+      "Meet your specialist at the scheduled time, then return to your workspace for appointments, records, and follow-up details.",
   },
 ];
 

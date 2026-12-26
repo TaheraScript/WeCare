@@ -10,7 +10,10 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import type { AppointmentStatus } from "@/lib/api/models";
+import type {
+  AppointmentAttendance,
+  AppointmentStatus,
+} from "@/lib/api/models";
 import { cn } from "@/lib/utils";
 
 const appointmentStatusConfig: Record<
@@ -78,6 +81,51 @@ export function getNextAppointmentStatus(
   status: AppointmentStatus
 ): AppointmentStatus | null {
   return nextAppointmentStatus[status] ?? null;
+}
+
+const attendanceConfig: Record<
+  AppointmentAttendance,
+  { label: string; icon: LucideIcon; styles: string }
+> = {
+  pending: {
+    label: "Attendance unmarked",
+    icon: Clock3,
+    styles: "border-border bg-secondary text-muted-foreground",
+  },
+  present: {
+    label: "Present",
+    icon: CheckCircle2,
+    styles: "border-brand-200 bg-brand-50 text-brand-800",
+  },
+  absent: {
+    label: "Absent",
+    icon: CircleAlert,
+    styles: "border-destructive/30 bg-destructive/10 text-destructive",
+  },
+};
+
+export function getAttendanceLabel(
+  attendance: AppointmentAttendance | undefined
+): string {
+  return attendanceConfig[attendance ?? "pending"].label;
+}
+
+export function AppointmentAttendanceBadge({
+  attendance = "pending",
+  className,
+}: {
+  attendance?: AppointmentAttendance;
+  className?: string;
+}) {
+  const config = attendanceConfig[attendance];
+  const Icon = config.icon;
+
+  return (
+    <Badge variant="outline" className={cn(config.styles, className)}>
+      <Icon aria-hidden="true" />
+      {config.label}
+    </Badge>
+  );
 }
 
 export function getProgressAction(

@@ -1,4 +1,5 @@
 import { apiClient } from "../client";
+import type { Doctor } from "../models";
 import { mapApiResult } from "../result";
 import type { ApiResult, ApiServiceOptions } from "../types";
 
@@ -19,6 +20,7 @@ export interface AiAssistantResult {
   recommendedSpecialist: string | null;
   urgency: AiAssistantUrgency;
   redFlags: string[];
+  suggestedSpecialists: Doctor[];
   disclaimer: string;
   isMedicalDiagnosis: boolean;
   advisoryOnly: boolean;
@@ -36,6 +38,7 @@ export interface AiAssistantApiResponse {
   recommendedSpecialty?: string | null;
   urgency?: string | null;
   redFlags?: string[];
+  suggestedSpecialists?: Doctor[] | null;
   disclaimer?: string | null;
   medicalDisclaimer?: string | null;
   isMedicalDiagnosis?: boolean;
@@ -108,6 +111,9 @@ export const aiService = {
             cleanString(response.recommendedSpecialty),
           urgency: normalizeUrgency(cleanString(response.urgency)),
           redFlags: cleanStringArray(response.redFlags),
+          suggestedSpecialists: Array.isArray(response.suggestedSpecialists)
+            ? response.suggestedSpecialists
+            : [],
           disclaimer:
             cleanString(response.disclaimer) ??
             cleanString(response.medicalDisclaimer) ??

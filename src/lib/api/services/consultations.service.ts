@@ -31,6 +31,19 @@ export const consultationsService = {
     );
   },
 
+  download(
+    consultationId: string,
+    options?: ApiServiceOptions
+  ): Promise<ApiResult<string>> {
+    return apiClient.get<string>(
+      `/v1/consultations/${encodeURIComponent(consultationId)}/download`,
+      {
+        ...options,
+        query: { format: "txt" },
+      }
+    );
+  },
+
   update(
     consultationId: string,
     input: ConsultationUpdateInput,

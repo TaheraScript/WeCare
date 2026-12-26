@@ -16,6 +16,7 @@ export interface OperatorQueueEntry {
   slot: AppointmentSlot | null;
   patient: PatientSummary | null;
   history: PatientHistory | null;
+  historyError: string | null;
 }
 
 export async function loadOperatorQueue(): Promise<
@@ -59,11 +60,20 @@ export async function loadOperatorQueue(): Promise<
   }
 
   const histories = new Map<string, PatientHistory>();
-  for (const historyResult of historyResults) {
+  const historyErrors = new Map<string, string>();
+  historyResults.forEach((historyResult, index) => {
+    const patientId = uniquePatientIds[index];
     if (historyResult.success) {
+      histories.set(patientId, historyResult.data);
       histories.set(historyResult.data.patient.id, historyResult.data);
+    } else {
+      historyErrors.set(
+        patientId,
+        historyResult.error.message ||
+          "Unable to load patient history from WeCare-Server."
+      );
     }
-  }
+  });
 
   return {
     ...result,
@@ -75,6 +85,7 @@ export async function loadOperatorQueue(): Promise<
         slot: slots.get(appointment.slot) ?? null,
         patient: history?.patient ?? null,
         history,
+        historyError: historyErrors.get(appointment.patient) ?? null,
       };
     }),
   };

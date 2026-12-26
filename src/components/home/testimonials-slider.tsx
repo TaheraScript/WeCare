@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ChevronLeft,
@@ -10,12 +11,12 @@ import {
   Play,
   Quote,
   RotateCcw,
+  Star,
 } from "lucide-react";
 
+import { formatPatientDate } from "@/components/patient/patient-format";
 import {
   getDoctorDisplayName,
-  getDoctorImage,
-  getDoctorInitials,
   getDoctorSpecialty,
 } from "@/components/specialists/doctor-card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,10 +28,18 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApiAction } from "@/hooks/use-api-action";
-import { doctorsService } from "@/lib/api/services/doctors.service";
+import { testimonialsService } from "@/lib/api/services/testimonials.service";
 import { cn } from "@/lib/utils";
 
 const EASE_SETTLE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+function getPatientInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return (parts[0] ?? "PT").slice(0, 2).toUpperCase();
+}
 
 export function TestimonialsSlider() {
   const shouldReduceMotion = useReducedMotion();
@@ -38,20 +47,15 @@ export function TestimonialsSlider() {
   const [isPaused, setIsPaused] = useState(false);
   const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
 
-  const {
-    execute: loadDoctors,
-    status,
-    data: doctors,
-    error,
-  } = useApiAction(doctorsService.list);
+  const { execute: loadTestimonials, status, data, error } = useApiAction(
+    testimonialsService.list
+  );
 
   useEffect(() => {
-    void loadDoctors({ verified: true, limit: 50 });
-  }, [loadDoctors]);
+    void loadTestimonials();
+  }, [loadTestimonials]);
 
-  const slides = (doctors ?? []).filter((doctor) =>
-    Boolean(doctor.bio?.trim())
-  );
+  const slides = data?.testimonials ?? [];
   const activeIndex = slides.length > 0 ? index % slides.length : 0;
   const activeSlide = slides[activeIndex];
 
@@ -77,9 +81,7 @@ export function TestimonialsSlider() {
   const isLoading = status === "idle" || status === "loading";
 
   function showPrevious() {
-    setIndex((previous) =>
-      (previous - 1 + slides.length) % slides.length
-    );
+    setIndex((previous) => (previous - 1 + slides.length) % slides.length);
   }
 
   function showNext() {
@@ -98,11 +100,11 @@ export function TestimonialsSlider() {
             id="testimonials-heading"
             className="font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl"
           >
-            Testimonials from verified specialists
+            Patient testimonials
           </h2>
           <p className="mt-3 text-base leading-7 text-pretty text-muted-foreground">
-            Real profile notes from specialists listed in the WeCare
-            directory, shared here to help you compare care options.
+            Real feedback shared by patients after completed consultations at
+            WeCare.
           </p>
         </div>
 
@@ -133,7 +135,7 @@ export function TestimonialsSlider() {
                 variant="outline"
                 className="mt-4"
                 onClick={() => {
-                  void loadDoctors({ verified: true, limit: 50 });
+                  void loadTestimonials();
                 }}
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
@@ -142,25 +144,29 @@ export function TestimonialsSlider() {
             </div>
           ) : !activeSlide ? (
             <div className="rounded-panel border border-dashed border-border bg-card px-5 py-12 text-center">
-              <p className="font-medium">
-                No specialist notes are published yet.
-              </p>
+              <p className="font-medium">No patient testimonials yet.</p>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                Verified specialists with profile notes will appear here from
-                the live directory.
+                Feedback shared after completed consultations will appear here
+                from WeCare-Server. Patients can rate a visit from their
+                dashboard.
               </p>
+              <Button asChild variant="outline" className="mt-5">
+                <Link href="/specialists">Find a specialist</Link>
+              </Button>
             </div>
           ) : (
             <div
               role="group"
               aria-roledescription="carousel"
-              aria-label="Verified specialist testimonials"
+              aria-label="Patient testimonials"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
               onFocusCapture={() => setIsPaused(true)}
               onBlurCapture={(event) => {
                 if (
-                  !event.currentTarget.contains(event.relatedTarget as Node | null)
+                  !event.currentTarget.contains(
+                    event.relatedTarget as Node | null
+                  )
                 ) {
                   setIsPaused(false);
                 }
@@ -168,10 +174,7 @@ export function TestimonialsSlider() {
               className="rounded-panel border border-border bg-card p-6 sm:p-8"
             >
               <div className="flex items-center justify-between gap-4">
-                <Quote
-                  className="size-8 text-clay-500"
-                  aria-hidden="true"
-                />
+                <Quote className="size-8 text-clay-500" aria-hidden="true" />
                 <span className="font-mono text-xs text-muted-foreground">
                   {String(activeIndex + 1).padStart(2, "0")} /{" "}
                   {String(slides.length).padStart(2, "0")}
@@ -183,9 +186,7 @@ export function TestimonialsSlider() {
                   <motion.blockquote
                     key={activeSlide.id}
                     initial={
-                      shouldReduceMotion
-                        ? false
-                        : { opacity: 0, y: 8 }
+                      shouldReduceMotion ? false : { opacity: 0, y: 8 }
                     }
                     animate={{ opacity: 1, y: 0 }}
                     exit={
@@ -193,51 +194,81 @@ export function TestimonialsSlider() {
                         ? { opacity: 0 }
                         : { opacity: 0, y: -8 }
                     }
-                    transition={{
-                      duration: 0.28,
-                      ease: EASE_SETTLE,
-                    }}
+                    transition={{ duration: 0.28, ease: EASE_SETTLE }}
                     className="flex h-full flex-col gap-6"
                   >
-                    <p className="line-clamp-5 font-display text-2xl leading-snug tracking-tight text-foreground sm:text-3xl">
-                      “{activeSlide.bio}”
-                    </p>
+                    <div>
+                      <div
+                        className="flex items-center gap-1"
+                        aria-label={`Rated ${activeSlide.rating} out of 5 stars`}
+                      >
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={cn(
+                              "size-4",
+                              star <= activeSlide.rating
+                                ? "fill-clay-500 text-clay-500"
+                                : "text-muted-foreground/30"
+                            )}
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </div>
+                      <p className="mt-3 line-clamp-5 font-display text-2xl leading-snug tracking-tight text-foreground sm:text-3xl">
+                        &ldquo;{activeSlide.feedback}&rdquo;
+                      </p>
+                    </div>
 
                     <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
                       <div className="flex items-center gap-3">
                         <Avatar className="size-11">
-                          {getDoctorImage(activeSlide) ? (
+                          {activeSlide.patient.image ? (
                             <AvatarImage
-                              src={getDoctorImage(activeSlide)}
-                              alt={getDoctorDisplayName(activeSlide)}
+                              src={activeSlide.patient.image}
+                              alt={activeSlide.patient.name}
                             />
                           ) : (
                             <AvatarFallback className="bg-brand-100 text-xs font-semibold text-brand-800">
-                              {getDoctorInitials(
-                                getDoctorDisplayName(activeSlide)
-                              )}
+                              {getPatientInitials(activeSlide.patient.name)}
                             </AvatarFallback>
                           )}
                         </Avatar>
                         <div>
                           <p className="text-sm font-semibold">
-                            {getDoctorDisplayName(activeSlide)}
+                            {activeSlide.patient.name}
                           </p>
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            {getDoctorSpecialty(activeSlide)}
-                            {activeSlide.department?.name
-                              ? ` · ${activeSlide.department.name}`
-                              : ""}
+                            {activeSlide.doctor ? (
+                              <>
+                                Consulted{" "}
+                                {getDoctorDisplayName(activeSlide.doctor)}
+                                {" · "}
+                                {getDoctorSpecialty(activeSlide.doctor)}
+                                {activeSlide.doctor.department?.name
+                                  ? ` · ${activeSlide.doctor.department.name}`
+                                  : ""}
+                              </>
+                            ) : (
+                              "Completed WeCare consultation"
+                            )}
                           </p>
                         </div>
                       </div>
 
-                      <Badge
-                        variant="outline"
-                        className="border-brand-200 bg-brand-50 text-brand-800"
-                      >
-                        Verified specialist
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {activeSlide.submittedAt ? (
+                          <span className="text-xs text-muted-foreground">
+                            {formatPatientDate(activeSlide.submittedAt)}
+                          </span>
+                        ) : null}
+                        <Badge
+                          variant="outline"
+                          className="border-brand-200 bg-brand-50 text-brand-800"
+                        >
+                          Verified patient
+                        </Badge>
+                      </div>
                     </footer>
                   </motion.blockquote>
                 </AnimatePresence>
@@ -254,9 +285,7 @@ export function TestimonialsSlider() {
                       <button
                         key={slide.id}
                         type="button"
-                        aria-label={`Show testimonial from ${getDoctorDisplayName(
-                          slide
-                        )}`}
+                        aria-label={`Show testimonial from ${slide.patient.name}`}
                         aria-current={
                           slideIndex === activeIndex ? "true" : undefined
                         }
@@ -304,10 +333,7 @@ export function TestimonialsSlider() {
                       aria-label="Previous testimonial"
                       onClick={showPrevious}
                     >
-                      <ChevronLeft
-                        className="size-4"
-                        aria-hidden="true"
-                      />
+                      <ChevronLeft className="size-4" aria-hidden="true" />
                     </Button>
                     <Button
                       type="button"
@@ -316,10 +342,7 @@ export function TestimonialsSlider() {
                       aria-label="Next testimonial"
                       onClick={showNext}
                     >
-                      <ChevronRight
-                        className="size-4"
-                        aria-hidden="true"
-                      />
+                      <ChevronRight className="size-4" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>

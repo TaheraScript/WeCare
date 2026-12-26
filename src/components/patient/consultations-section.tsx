@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   CircleAlert,
   ClipboardCheck,
+  Download,
+  Loader2,
   RotateCcw,
   Stethoscope,
 } from "lucide-react";
@@ -23,6 +26,7 @@ import {
 } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useApiAction } from "@/hooks/use-api-action";
+import { consultationsService } from "@/lib/api/services/consultations.service";
 
 export function PatientConsultationsSection() {
   const {
@@ -38,6 +42,48 @@ export function PatientConsultationsSection() {
 
   const isLoading = status === "idle" || status === "loading";
   const consultations = records ?? [];
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  async function handleDownload(consultationId: string) {
+    if (downloadingId) {
+      return;
+    }
+
+    setDownloadingId(consultationId);
+    try {
+      const result = await consultationsService.download(consultationId);
+
+      if (!result.success || typeof result.data !== "string") {
+        toast.error(
+          !result.success
+            ? result.error.message || "Unable to download consultation note."
+            : "Unable to download consultation note."
+        );
+        return;
+      }
+
+      const blob = new Blob([result.data], {
+        type: "text/plain;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `consultation-note-${consultationId}.txt`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Consultation note downloaded.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to download consultation note."
+      );
+    } finally {
+      setDownloadingId(null);
+    }
+  }
 
   return (
     <section
@@ -165,6 +211,30 @@ export function PatientConsultationsSection() {
                   </div>
                 ) : null}
               </dl>
+
+              <div className="mt-4 flex justify-end border-t border-border pt-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={downloadingId === consultation.id}
+                  onClick={() => {
+                    void handleDownload(consultation.id);
+                  }}
+                >
+                  {downloadingId === consultation.id ? (
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Download className="size-4" aria-hidden="true" />
+                  )}
+                  {downloadingId === consultation.id
+                    ? "Downloading..."
+                    : "Download note"}
+                </Button>
+              </div>
             </li>
           ))}
         </ul>

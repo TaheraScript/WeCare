@@ -27,6 +27,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { DoctorCard } from "@/components/specialists/doctor-card";
 import {
   Alert,
   AlertDescription,
@@ -315,6 +316,31 @@ function AssistantResponseCard({ turn }: { turn: AssistantTurn }) {
           </p>
         )}
       </div>
+
+      {result.suggestedSpecialists.length > 0 ? (
+        <div className="mt-5 border-t border-border pt-4">
+          <div className="flex items-start gap-2.5">
+            <Stethoscope
+              className="mt-0.5 size-4 shrink-0 text-brand-700"
+              aria-hidden="true"
+            />
+            <div>
+              <h3 className="text-base font-semibold tracking-tight">
+                Available specialists on WeCare
+              </h3>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                Verified specialists matching this suggestion, loaded from the
+                WeCare directory.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {result.suggestedSpecialists.map((doctor) => (
+              <DoctorCard key={doctor.id} doctor={doctor} />
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div
         role="note"

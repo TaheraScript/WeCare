@@ -14,6 +14,7 @@ import {
   Loader2,
   MapPin,
   RotateCcw,
+  Star,
   Stethoscope,
   Video,
 } from "lucide-react";
@@ -135,6 +136,17 @@ export function PatientAppointmentsSection() {
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [cancelNotice, setCancelNotice] = useState<string | null>(null);
 
+  const [feedbackTargetId, setFeedbackTargetId] = useState<string | null>(
+    null
+  );
+  const [feedbackRating, setFeedbackRating] = useState(0);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackSubmittingId, setFeedbackSubmittingId] = useState<
+    string | null
+  >(null);
+  const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
+
   useEffect(() => {
     void loadAppointments();
   }, [loadAppointments]);
@@ -174,6 +186,81 @@ export function PatientAppointmentsSection() {
     setCancelTargetId(null);
     setCancelReason("");
     setCancelError(null);
+  }
+
+  function openFeedbackPanel(entry: EnrichedAppointment) {
+    const { appointment } = entry;
+    setFeedbackTargetId(appointment._id);
+    setFeedbackRating(
+      typeof appointment.rating === "number" ? appointment.rating : 0
+    );
+    setFeedbackText(appointment.feedback ?? "");
+    setFeedbackError(null);
+    setFeedbackNotice(null);
+    setCancelTargetId(null);
+  }
+
+  function closeFeedbackPanel() {
+    if (feedbackSubmittingId) {
+      return;
+    }
+
+    setFeedbackTargetId(null);
+    setFeedbackError(null);
+  }
+
+  async function handleSubmitFeedback(
+    event: FormEvent<HTMLFormElement>,
+    appointmentId: string
+  ) {
+    event.preventDefault();
+    if (feedbackSubmittingId) {
+      return;
+    }
+
+    if (feedbackRating < 1 || feedbackRating > 5) {
+      setFeedbackError("Select a rating from 1 to 5 stars.");
+      return;
+    }
+
+    if (feedbackText.trim().length > 1000) {
+      setFeedbackError("Feedback must be 1000 characters or fewer.");
+      return;
+    }
+
+    setFeedbackError(null);
+    setFeedbackSubmittingId(appointmentId);
+
+    try {
+      const result = await appointmentsService.submitFeedback(appointmentId, {
+        rating: feedbackRating,
+        feedback: feedbackText.trim(),
+      });
+
+      if (!result.success) {
+        setFeedbackError(
+          result.error.message ||
+            "Unable to submit feedback. Please try again."
+        );
+        return;
+      }
+
+      setFeedbackTargetId(null);
+      setFeedbackRating(0);
+      setFeedbackText("");
+      setFeedbackNotice(
+        "Thank you — your feedback has been shared with WeCare."
+      );
+      await loadAppointments();
+    } catch (error) {
+      setFeedbackError(
+        error instanceof Error
+          ? error.message
+          : "Unable to submit feedback."
+      );
+    } finally {
+      setFeedbackSubmittingId(null);
+    }
   }
 
   async function handleCancel(
@@ -283,6 +370,7 @@ export function PatientAppointmentsSection() {
       slot?.consultationFee ??
       doctor?.consultationFee;
     const cancellable = CANCELLABLE_STATUSES.includes(appointment.status);
+    const isPaid = entry.payment?.status === "paid";
     const isCancellingThis = cancellingId === appointment._id;
 
     return (
@@ -441,8 +529,7 @@ export function PatientAppointmentsSection() {
                   Pending and confirmed appointments can be cancelled.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {appointment.status !== "completed" &&
-                  appointment.status !== "cancelled" ? (
+                  {!isPaid ? (
                     <Button
                       type="button"
                       size="sm"
@@ -454,10 +541,12 @@ export function PatientAppointmentsSection() {
                         : "Pay now"}
                     </Button>
                   ) : null}
-                  <InvoiceDownloadButton
-                    appointmentId={appointment._id}
-                    label="Invoice PDF"
-                  />
+                  {isPaid ? (
+                    <InvoiceDownloadButton
+                      appointmentId={appointment._id}
+                      label="Invoice PDF"
+                    />
+                  ) : null}
                   <Button
                     type="button"
                     variant="outline"
@@ -473,15 +562,176 @@ export function PatientAppointmentsSection() {
         ) : (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <p className="max-w-sm text-xs leading-5 text-muted-foreground">
-              Download your consultation invoice once WeCare-Server confirms
-              payment.
+              {isPaid
+                ? "Download your consultation invoice for this paid appointment."
+                : "Download your consultation invoice once WeCare-Server confirms payment."}
             </p>
-            <InvoiceDownloadButton
-              appointmentId={appointment._id}
-              label="Invoice PDF"
-            />
+            {isPaid ? (
+              <InvoiceDownloadButton
+                appointmentId={appointment._id}
+                label="Invoice PDF"
+              />
+            ) : null}
           </div>
         )}
+
+        {appointment.status === "completed" ? (
+          <div className="mt-4 border-t border-border pt-4">
+            {feedbackTargetId === appointment._id ? (
+              <form
+                onSubmit={(event) =>
+                  void handleSubmitFeedback(event, appointment._id)
+                }
+                className="rounded-control border border-border bg-background p-4"
+              >
+                <p className="text-sm font-semibold">Rate your consultation</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                  Share a rating and optional testimonial about your visit.
+                </p>
+                <div
+                  role="radiogroup"
+                  aria-label="Consultation rating"
+                  className="mt-3 flex items-center gap-1"
+                >
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      role="radio"
+                      aria-checked={feedbackRating === star}
+                      aria-label={`${star} star${star === 1 ? "" : "s"}`}
+                      disabled={feedbackSubmittingId === appointment._id}
+                      onClick={() => setFeedbackRating(star)}
+                      className="rounded-control p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50"
+                    >
+                      <Star
+                        className={cn(
+                          "size-6 transition-colors",
+                          star <= feedbackRating
+                            ? "fill-clay-500 text-clay-500"
+                            : "text-muted-foreground/40"
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
+                  <span className="ml-1 text-xs text-muted-foreground">
+                    {feedbackRating > 0
+                      ? `${feedbackRating}/5`
+                      : "Select a rating"}
+                  </span>
+                </div>
+                <div className="mt-3 grid gap-2">
+                  <Label htmlFor={`feedback-text-${appointment._id}`}>
+                    Testimonial (optional)
+                  </Label>
+                  <Textarea
+                    id={`feedback-text-${appointment._id}`}
+                    name="feedback"
+                    rows={3}
+                    maxLength={1000}
+                    placeholder="Describe your experience with the specialist and care team."
+                    value={feedbackText}
+                    onChange={(event) => setFeedbackText(event.target.value)}
+                    disabled={feedbackSubmittingId === appointment._id}
+                  />
+                </div>
+                {feedbackError ? (
+                  <div className="mt-3">
+                    <FormAlert
+                      title="Unable to submit feedback"
+                      message={feedbackError}
+                    />
+                  </div>
+                ) : null}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={feedbackSubmittingId === appointment._id}
+                  >
+                    {feedbackSubmittingId === appointment._id ? (
+                      <Loader2
+                        className="size-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Star className="size-4" aria-hidden="true" />
+                    )}
+                    {feedbackSubmittingId === appointment._id
+                      ? "Submitting..."
+                      : "Submit feedback"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={feedbackSubmittingId === appointment._id}
+                    onClick={closeFeedbackPanel}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            ) : typeof appointment.rating === "number" &&
+              appointment.rating > 0 ? (
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold">Your feedback</p>
+                  <div
+                    className="mt-1 flex items-center gap-1"
+                    aria-label={`Rated ${appointment.rating} out of 5 stars`}
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        className={cn(
+                          "size-4",
+                          star <= appointment.rating!
+                            ? "fill-clay-500 text-clay-500"
+                            : "text-muted-foreground/40"
+                        )}
+                        aria-hidden="true"
+                      />
+                    ))}
+                    <span className="ml-1 text-xs text-muted-foreground">
+                      {appointment.rating}/5
+                    </span>
+                  </div>
+                  {appointment.feedback?.trim() ? (
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+                      &ldquo;{appointment.feedback}&rdquo;
+                    </p>
+                  ) : null}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openFeedbackPanel(entry)}
+                >
+                  Update feedback
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="max-w-md text-xs leading-5 text-muted-foreground">
+                  How was your consultation? Rate this visit and optionally
+                  share a testimonial for other patients.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openFeedbackPanel(entry)}
+                >
+                  <Star className="size-4" aria-hidden="true" />
+                  Rate visit
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : null}
       </article>
     );
   }
@@ -508,7 +758,7 @@ export function PatientAppointmentsSection() {
         </Button>
       </div>
 
-      {cancelNotice ? (
+      {cancelNotice || feedbackNotice ? (
         <div
           role="status"
           className="mt-5 flex items-start gap-2 rounded-panel border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"
@@ -517,7 +767,7 @@ export function PatientAppointmentsSection() {
             className="mt-0.5 size-4 shrink-0"
             aria-hidden="true"
           />
-          <p>{cancelNotice}</p>
+          <p>{feedbackNotice ?? cancelNotice}</p>
         </div>
       ) : null}
 

@@ -3,11 +3,13 @@ import type {
   AppointmentSlot,
   ConsultationNote,
   Doctor,
+  Payment,
   Prescription,
 } from "@/lib/api/models";
 import { appointmentsService } from "@/lib/api/services/appointments.service";
 import { consultationsService } from "@/lib/api/services/consultations.service";
 import { doctorsService } from "@/lib/api/services/doctors.service";
+import { paymentsService } from "@/lib/api/services/payments.service";
 import { prescriptionsService } from "@/lib/api/services/prescriptions.service";
 import { slotsService } from "@/lib/api/services/slots.service";
 import type { ApiResult } from "@/lib/api/types";
@@ -16,6 +18,7 @@ export interface EnrichedAppointment {
   appointment: Appointment;
   doctor: Doctor | null;
   slot: AppointmentSlot | null;
+  payment: Payment | null;
 }
 
 export interface EnrichedPrescription {
@@ -39,11 +42,12 @@ async function fetchDoctorsById(
   );
   const doctors = new Map<string, Doctor>();
 
-  for (const result of results) {
+  results.forEach((result, index) => {
     if (result.success) {
+      doctors.set(uniqueIds[index], result.data);
       doctors.set(result.data.id, result.data);
     }
-  }
+  });
 
   return doctors;
 }
@@ -57,8 +61,8 @@ export async function loadPatientAppointments(): Promise<
     return result;
   }
 
-  const doctors = await fetchDoctorsById(
-    result.data.map((appointment) => appointment.doctor)
+  const appointmentIds = new Set(
+    result.data.map((appointment) => appointment._id)
   );
   const uniqueSlotIds = [
     ...new Set(
@@ -67,14 +71,27 @@ export async function loadPatientAppointments(): Promise<
         .filter((id): id is string => Boolean(id))
     ),
   ];
-  const slotResults = await Promise.all(
-    uniqueSlotIds.map((slotId) => slotsService.getById(slotId))
-  );
+  const [doctors, slotResults, paymentsResult] = await Promise.all([
+    fetchDoctorsById(result.data.map((appointment) => appointment.doctor)),
+    Promise.all(uniqueSlotIds.map((slotId) => slotsService.getById(slotId))),
+    paymentsService.listMine(),
+  ]);
   const slots = new Map<string, AppointmentSlot>();
-
-  for (const slotResult of slotResults) {
+  slotResults.forEach((slotResult, index) => {
     if (slotResult.success) {
+      slots.set(uniqueSlotIds[index], slotResult.data);
       slots.set(slotResult.data.id, slotResult.data);
+    }
+  });
+
+  const payments = new Map<string, Payment>();
+  if (paymentsResult.success) {
+    for (const payment of paymentsResult.data) {
+      const paymentAppointmentId =
+        payment.appointmentId ?? payment.appointment;
+      if (paymentAppointmentId && appointmentIds.has(paymentAppointmentId)) {
+        payments.set(paymentAppointmentId, payment);
+      }
     }
   }
 
@@ -84,6 +101,7 @@ export async function loadPatientAppointments(): Promise<
       appointment,
       doctor: doctors.get(appointment.doctor) ?? null,
       slot: slots.get(appointment.slot) ?? null,
+      payment: payments.get(appointment._id) ?? null,
     })),
   };
 }

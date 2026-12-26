@@ -57,9 +57,11 @@ export function DoctorProfileEditor() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
+      setLoadError(null);
       const [departmentsResult, mineResult] = await Promise.all([
         departmentsService.list(),
         doctorsService.getMine(),
@@ -71,10 +73,20 @@ export function DoctorProfileEditor() {
           ...previous,
           department: previous.department || first,
         }));
+      } else {
+        setLoadError(
+          departmentsResult.error.message ||
+            "Unable to load departments from WeCare-Server."
+        );
       }
       if (mineResult.success) {
         setDoctor(mineResult.data);
         setForm(formFromDoctor(mineResult.data));
+      } else if (mineResult.status !== 404) {
+        setLoadError(
+          mineResult.error.message ||
+            "Unable to load your clinical profile from WeCare-Server."
+        );
       }
       setIsLoading(false);
     }
@@ -150,9 +162,11 @@ export function DoctorProfileEditor() {
     <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
       <div className="border-b border-border pb-8">
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          {doctor
-            ? "Update your professional profile"
-            : "Create your professional profile"}
+          {loadError
+            ? "Clinical profile unavailable"
+            : doctor
+              ? "Update your professional profile"
+              : "Create your professional profile"}
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-pretty text-muted-foreground">
           Verified profiles appear in the public specialist directory and let
@@ -166,6 +180,14 @@ export function DoctorProfileEditor() {
         ) : null}
       </div>
 
+      {loadError ? (
+        <div className="mt-6">
+          <FormAlert
+            title="Unable to load clinical profile"
+            message={loadError}
+          />
+        </div>
+      ) : (
       <form
         onSubmit={handleSubmit}
         aria-busy={isSaving}
@@ -291,6 +313,7 @@ export function DoctorProfileEditor() {
           </Button>
         </div>
       </form>
+      )}
     </section>
   );
 }

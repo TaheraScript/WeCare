@@ -60,6 +60,8 @@ export type AppointmentStatus =
 
 export type ConsultationMode = "in_person" | "online";
 
+export type AppointmentAttendance = "pending" | "present" | "absent";
+
 export interface Appointment {
   _id: string;
   patient: string;
@@ -71,8 +73,51 @@ export interface Appointment {
   consultationFee?: number;
   reason?: string | null;
   cancellationReason?: string | null;
+  rating?: number | null;
+  feedback?: string | null;
+  reviewedAt?: string | null;
+  attendance?: AppointmentAttendance;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AppointmentFeedbackInput {
+  rating: number;
+  feedback?: string;
+}
+
+export interface AppointmentAttendanceUpdateInput {
+  attendance: AppointmentAttendance;
+}
+
+export interface TestimonialPatient {
+  id: string;
+  name: string;
+  image: string | null;
+}
+
+export interface Testimonial {
+  id: string;
+  rating: number;
+  feedback: string;
+  submittedAt: string | null;
+  patient: TestimonialPatient;
+  doctor: Doctor | null;
+  departmentName: string | null;
+}
+
+export interface TestimonialsSummary {
+  totalFeedback: number;
+  averageRating: number;
+  satisfactionRate: number | null;
+  totalConsultations: number;
+}
+
+export interface TestimonialsResponse {
+  success: true;
+  count: number;
+  testimonials: Testimonial[];
+  summary: TestimonialsSummary;
 }
 
 export interface AppointmentCreateInput {
@@ -200,6 +245,9 @@ export interface DoctorProfileCreateInput {
   consultationFee: number;
   location?: string | null;
   bio?: string | null;
+  licenseNumber?: string | null;
+  medicalConditions?: string[];
+  conditions?: string[];
   isAvailable?: boolean;
 }
 
@@ -213,6 +261,9 @@ export interface DoctorProfileUpdateInput {
   consultationFee?: number;
   location?: string | null;
   bio?: string | null;
+  licenseNumber?: string | null;
+  medicalConditions?: string[];
+  conditions?: string[];
   isAvailable?: boolean;
 }
 
