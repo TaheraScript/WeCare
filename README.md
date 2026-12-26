@@ -16,7 +16,7 @@ The platform provides dedicated dashboards for Patients, Doctors/Operators, and 
 
 ## 🖼️ Project Preview
 
-<!-- Add your project screenshot here -->
+![WeCare Homepage](./public/images/wecare-homepage.png)
 
 ## ✨ Key Features
 
