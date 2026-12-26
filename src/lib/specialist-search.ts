@@ -1,47 +1,5 @@
 import type { Route } from "next";
 
-export interface MedicalDepartment {
-  name: string;
-  slug: string;
-  description: string;
-}
-
-export const MEDICAL_DEPARTMENTS = [
-  {
-    name: "Cardiology",
-    slug: "cardiology",
-    description: "Heart health, prevention, and follow-up care.",
-  },
-  {
-    name: "Neurology",
-    slug: "neurology",
-    description: "Brain, nerve, and headache care from specialist teams.",
-  },
-  {
-    name: "Pediatrics",
-    slug: "pediatrics",
-    description: "Care for infants, children, and young people.",
-  },
-  {
-    name: "Dermatology",
-    slug: "dermatology",
-    description: "Skin, hair, and nail concerns handled with precision.",
-  },
-  {
-    name: "Orthopedics",
-    slug: "orthopedics",
-    description: "Bones, joints, and movement recovery support.",
-  },
-  {
-    name: "General Medicine",
-    slug: "general-medicine",
-    description: "Everyday health concerns and coordinated primary care.",
-  },
-] as const satisfies readonly MedicalDepartment[];
-
-export type MedicalDepartmentName =
-  (typeof MEDICAL_DEPARTMENTS)[number]["name"];
-
 export interface SpecialistSearchParams {
   search?: string | null;
   specialty?: string | null;

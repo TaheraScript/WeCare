@@ -9,7 +9,6 @@ import {
   Compass,
   HeartPulse,
   LockKeyhole,
-  MapPin,
   ShieldCheck,
   Target,
   UsersRound,
@@ -17,7 +16,6 @@ import {
 } from "lucide-react";
 
 import { WeCareLogo } from "@/components/shared/wecare-logo";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -46,63 +44,6 @@ const advisoryAreas = [
     title: "Privacy and role-based access",
     description:
       "Reviewing how account data, profile settings, and role routes stay protected at the API boundary.",
-  },
-];
-
-const advisoryTeam = [
-  {
-    name: "Dr. Farhana Rahman",
-    role: "Cardiology Advisor",
-    focus: "Preventive cardiology and heart-failure care pathways",
-  },
-  {
-    name: "Dr. Imran Hossain",
-    role: "Neurology Advisor",
-    focus: "Stroke awareness, headache, and neurological triage guidance",
-  },
-  {
-    name: "Dr. Nusrat Jahan",
-    role: "Pediatrics Advisor",
-    focus: "Child and adolescent care, fever safety, and family guidance",
-  },
-  {
-    name: "Dr. Tanvir Ahmed",
-    role: "Dermatology Advisor",
-    focus: "Skin cancer awareness and chronic skin condition management",
-  },
-  {
-    name: "Dr. Sadia Karim",
-    role: "Orthopedics Advisor",
-    focus: "Injury prevention, joint health, and rehabilitation standards",
-  },
-  {
-    name: "Dr. Rafiq Chowdhury",
-    role: "General Medicine Advisor",
-    focus: "Coordinated primary care and chronic disease follow-up",
-  },
-];
-
-const partnerCenters = [
-  {
-    name: "WeCare Heart & Vascular Center",
-    location: "Dhaka",
-    departments: "Cardiology and General Medicine",
-    description:
-      "Coordinates cardiac screening, specialist consultations, and follow-up care for patients with heart-related concerns.",
-  },
-  {
-    name: "WeCare Neuro & Stroke Care Center",
-    location: "Dhaka",
-    departments: "Neurology and General Medicine",
-    description:
-      "Supports neurology consultations, headache and stroke-risk assessment, and coordinated referral pathways.",
-  },
-  {
-    name: "WeCare Children's & Family Center",
-    location: "Chattogram",
-    departments: "Pediatrics, Dermatology, and General Medicine",
-    description:
-      "Provides family-focused pediatric consultations alongside dermatology and general medicine services.",
   },
 ];
 
@@ -294,45 +235,21 @@ export default function AboutPage() {
             </ul>
           </div>
 
-          <div>
+          <div className="rounded-panel border border-border bg-background p-5 sm:p-6">
             <h3 className="text-sm font-semibold tracking-tight">
-              Healthcare advisory team
+              Clinical advisory team
             </h3>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {advisoryTeam.map((advisor) => {
-                const initials = advisor.name
-                  .replace(/^Dr\.\s*/i, "")
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((part) => part[0])
-                  .join("")
-                  .toUpperCase();
-
-                return (
-                  <article
-                    key={advisor.name}
-                    className="rounded-panel border border-border bg-background p-4"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-sm font-semibold text-brand-800">
-                        {initials}
-                      </span>
-                      <div className="min-w-0">
-                        <h4 className="text-sm font-semibold tracking-tight">
-                          {advisor.name}
-                        </h4>
-                        <p className="mt-0.5 text-xs font-medium text-brand-800">
-                          {advisor.role}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                      {advisor.focus}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
+            <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+              Advisory specialists are not hardcoded in the client. Verified
+              specialists created through WeCare-Server appear in the live
+              directory.
+            </p>
+            <Button asChild variant="outline" className="mt-4">
+              <Link href="/specialists">
+                View verified specialists
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -371,39 +288,18 @@ export default function AboutPage() {
             </ul>
           </div>
 
-          <div className="grid gap-4">
-            {partnerCenters.map((center) => (
-              <article
-                key={center.name}
-                className="rounded-panel border border-border bg-card p-5 sm:p-6"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-border bg-background text-brand-700">
-                    <Building2 className="size-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="font-semibold tracking-tight">
-                        {center.name}
-                      </h3>
-                      <Badge
-                        variant="outline"
-                        className="border-brand-200 bg-brand-50 text-brand-800"
-                      >
-                        <MapPin className="size-3.5" aria-hidden="true" />
-                        {center.location}
-                      </Badge>
-                    </div>
-                    <p className="mt-1 text-xs font-medium text-muted-foreground">
-                      {center.departments}
-                    </p>
-                    <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
-                      {center.description}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            ))}
+          <div className="flex flex-col items-start justify-center rounded-panel border border-dashed border-border bg-card p-6 sm:p-8">
+            <span className="flex size-10 items-center justify-center rounded-control border border-border bg-background text-brand-700">
+              <Building2 className="size-5" aria-hidden="true" />
+            </span>
+            <h3 className="mt-4 text-lg font-semibold tracking-tight">
+              Partner centers
+            </h3>
+            <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+              Partner center listings are not hardcoded in the client.
+              Verified facility records added through WeCare-Server will be
+              published here.
+            </p>
           </div>
         </div>
       </section>

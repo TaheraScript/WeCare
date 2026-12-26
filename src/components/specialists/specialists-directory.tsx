@@ -31,10 +31,7 @@ import type { Department, Specialty } from "@/lib/api/models";
 import { departmentsService } from "@/lib/api/services/departments.service";
 import { doctorsService } from "@/lib/api/services/doctors.service";
 import { specialtiesService } from "@/lib/api/services/specialties.service";
-import {
-  MEDICAL_DEPARTMENTS,
-  buildSpecialistSearchHref,
-} from "@/lib/specialist-search";
+import { buildSpecialistSearchHref } from "@/lib/specialist-search";
 
 const PAGE_SIZE = 9;
 
@@ -410,9 +407,8 @@ function SpecialistsDirectoryContent({
   const specialtyNames = specialties
     .map((item) => item.name?.trim())
     .filter((name): name is string => Boolean(name));
-  const fallbackSpecialties = MEDICAL_DEPARTMENTS.map((item) => item.name);
   const specialtySuggestions = [
-    ...new Set([...specialtyNames, ...fallbackSpecialties]),
+    ...new Set([...specialtyNames, ...departmentNames]),
   ];
   const pagination = pageResult?.pagination;
   const visiblePages = pagination

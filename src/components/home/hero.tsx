@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,9 +22,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  MEDICAL_DEPARTMENTS,
   buildSpecialistSearchHref,
 } from "@/lib/specialist-search";
+import { departmentsService } from "@/lib/api/services/departments.service";
+import { useApiAction } from "@/hooks/use-api-action";
 
 const EASE_SETTLE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -33,6 +34,18 @@ export function Hero() {
   const shouldReduceMotion = useReducedMotion();
   const [specialty, setSpecialty] = useState("all");
   const [city, setCity] = useState("");
+  const { execute: loadDepartments, data: departments } = useApiAction(
+    departmentsService.list
+  );
+
+  useEffect(() => {
+    void loadDepartments();
+  }, [loadDepartments]);
+
+  const liveDepartments = (departments ?? []).flatMap((department) => {
+    const name = department.name?.trim();
+    return name ? [{ ...department, name }] : [];
+  });
 
   const entrance = (delay: number) => ({
     initial: shouldReduceMotion ? false : { opacity: 0, y: 18 },
@@ -89,9 +102,9 @@ export function Hero() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All specialties</SelectItem>
-                    {MEDICAL_DEPARTMENTS.map((department) => (
+                    {liveDepartments.map((department) => (
                       <SelectItem
-                        key={department.slug}
+                        key={department.id}
                         value={department.name}
                       >
                         {department.name}
@@ -119,20 +132,22 @@ export function Hero() {
               </Button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-xs">
-              <span className="text-muted-foreground">Popular:</span>
-              {MEDICAL_DEPARTMENTS.slice(0, 4).map((department) => (
-                <Link
-                  key={department.slug}
-                  href={buildSpecialistSearchHref({
-                    specialty: department.name,
-                  })}
-                  className="inline-flex min-h-11 items-center rounded-control px-1 font-medium text-brand-800 outline-none transition-colors hover:text-clay-700 hover:underline focus-visible:ring-3 focus-visible:ring-ring"
-                >
-                  {department.name}
-                </Link>
-              ))}
-            </div>
+            {liveDepartments.length > 0 ? (
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-xs">
+                <span className="text-muted-foreground">Popular:</span>
+                {liveDepartments.slice(0, 4).map((department) => (
+                  <Link
+                    key={department.id}
+                    href={buildSpecialistSearchHref({
+                      specialty: department.name,
+                    })}
+                    className="inline-flex min-h-11 items-center rounded-control px-1 font-medium text-brand-800 outline-none transition-colors hover:text-clay-700 hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                  >
+                    {department.name}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
 
             <p className="mt-2 text-xs leading-5 text-muted-foreground">
               Search opens the verified specialist directory with your filters

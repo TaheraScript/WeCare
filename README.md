@@ -292,13 +292,7 @@ Integration coverage during development includes authentication, role restrictio
 
 ## Test Accounts
 
-Seeded in the WeCare-Server database for the assignment:
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin1@gmail.com` | `Ab123456` |
-| Doctor / Operator | `operator1@gmail.com` | `Ab123456` |
-| Patient | `patient1@gmail.com` | `Ab123456` |
+No credentials are hardcoded in this repository. Create Patient and Doctor / Operator accounts through `/register`; the accounts are stored in MongoDB by WeCare-Server. Admin accounts cannot be registered publicly and should be created/managed directly on the server side.
 
 ## Production Deployment on Vercel
 
