@@ -12,7 +12,7 @@ WeCare is a full-stack, role-based healthcare booking and telehealth platform th
 
 ## 📸 Project Screenshot
 
-![WeCare Homepage](./public/images/wecare-homepage.png)
+![WeCare Homepage](./public/images/wecare-homepage.png?v=2)
 
 ## ✨ Key Features
 
