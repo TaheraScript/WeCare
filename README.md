@@ -1,130 +1,64 @@
-# WeCare Client
+# 🩺 WeCare — Telehealth & Specialist Care Booking Platform
 
-## Overview
+**Better access to trusted healthcare, all in one place.**
 
-WeCare is a full-stack, role-based healthcare booking and telehealth management platform. It connects patients with verified medical specialists, private clinics, and diagnostic centers while providing AI-assisted health guidance, appointment scheduling, secure online payments, consultation records, and digital prescriptions.
+WeCare is a full-stack, role-based healthcare booking and telehealth platform that connects patients with medical specialists, clinics, and diagnostic services. Patients can discover specialists, review consultation details, book in-person or online appointments, manage their medical records, and receive AI-guided preliminary health information. Doctors and clinic operators manage schedules, patient queues, consultations, and earnings, while administrators oversee doctor verification, users, appointments, and platform activity.
 
-This repository contains the Next.js frontend. The Express/MongoDB backend lives in the [WeCare Server](https://github.com/TaheraScript/WeCare-Server) repository.
+- 🔗 **Live Demo:** [https://we-care-gamma-bay.vercel.app/]
+- 💻 **Client repo:** [https://github.com/TaheraScript/We-Care]
+- ⚙️ **Server repo:** [https://github.com/TaheraScript/WeCare-Server]
 
-- **Live site:** https://we-care-gamma-bay.vercel.app
-- **Backend API:** https://we-care-server-murex.vercel.app
-- **API health check:** https://we-care-server-murex.vercel.app/api/v1/health
+> **Note:** This repository contains the **Next.js client**. The Express.js + MongoDB API is maintained in the separate `WeCare-Server` repository. Refer to each repository's README for its own setup instructions.
 
-## Technologies
+## 📸 Project Screenshot
 
-- **Framework:** Next.js (App Router) with TypeScript
-- **Styling:** Tailwind CSS v4, shadcn/ui, Lucide React icons
-- **Animation:** Framer Motion
-- **Authentication:** Better Auth (email/password, Google OAuth, session + JWT)
-- **API integration:** Typed fetch client with credentials, Bearer JWT and retry-on-401 handling
-- **Notifications:** Sonner toasts
-- **PDF receipts:** jsPDF
-- **Deployment:** Vercel
+![WeCare Homepage](./public/images/wecare-homepage.png)
 
-## Test Credentials
+## ✨ Key Features
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@caresync.com` | `Admin@1234` |
-| Doctor / Operator | `doctor@wecare.health` | `Doctor@1234` |
-| Patient | `patient@wecare.health` | `Patient@1234` |
+1. **🔐 Authentication & roles** — Email/password and Google authentication through BetterAuth; role-based access for Patients, Doctors/Operators, and Admins. Admin registration is not publicly available.
+2. **🩺 Specialist discovery** — Browse registered specialists and discover verified featured doctors; search and filter by department, medical condition where available, location, and consultation fee.
+3. **📅 Appointment booking** — View available doctor slots and book in-person or online consultations.
+4. **👤 Patient dashboard** — Review upcoming and completed appointments, appointment statuses, payment history, receipts, prescriptions, and consultation records.
+5. **🩺 Operator dashboard** — Manage appointment slots, patient queues, consultation progress, prescriptions, consultation notes, and earnings.
+6. **🛡️ Admin dashboard** — Review doctor applications and credentials, approve or reject applications, manage users and roles, manage departments, and review platform analytics and transactions.
+7. **💳 Stripe payments** — Continue appointment payments through Stripe Checkout; payment status is confirmed by the backend using verified Stripe webhook events.
+8. **🤖 AI Health Assistant** — Submit symptoms or health-related questions and receive preliminary guidance and suitable department or specialist recommendations, with a clear medical disclaimer.
+9. **📄 Consultation documents** — View consultation notes and prescriptions; download the optional appointment invoice PDF when implemented.
+10. **⭐ Saved specialists** — Save and manage preferred specialists.
+11. **📨 Contact and support** — Submit support requests through the contact form.
+12. **🎨 Responsive experience** — Responsive layouts, shadcn/ui components, Tailwind CSS v4, Framer Motion animations, Lucide React icons, and clear loading, empty, and error states.
+13. **🌗 Theme preference** — Optional dark/light theme toggle with a persisted preference, when implemented.
 
-The operator account has a verified Cardiology doctor profile with upcoming consultation slots. Admin accounts are created internally and cannot be registered publicly.
+## 🧰 Tech Stack
 
-## Key Features
+| Category | Technologies |
+|---|---|
+| Framework | Next.js (App Router) |
+| Language | TypeScript |
+| UI | shadcn/ui, Tailwind CSS v4 |
+| Icons | lucide-react |
+| Animation | framer-motion |
+| Authentication | Better Auth (MongoDB adapter), JWT for API authorization |
+| Database | MongoDB Atlas |
+| Payments | Stripe Checkout + verified webhooks (server-side) |
+| AI | Configured provider SDK (e.g. Gemini, Vercel AI SDK, OpenAI, or Anthropic) |
+| Image hosting | ImgBB integration through the backend |
+| Deployment | Vercel |
 
-- Animated home page with specialist search, featured verified doctors, department cards, workflow steps, trust metrics, and testimonial slider
-- Specialist directory with compound search (specialty, condition, department, location, fee range), sorting, and pagination
-- Doctor profile and slot-booking flow with slot collision protection
-- Email/password and Google authentication with role-based navigation and protected routes
-- Patient dashboard: appointments, cancel appointment, payment history, checkout, downloadable PDF receipts
-- Doctor / Operator dashboard: schedule slots, patient queue, appointment progress, consultation notes, digital prescriptions, analytics and earnings
-- Admin dashboard: doctor verification and approval, user role/status management, departments, specialties, platform analytics, transaction audit
-- AI Health Assistant with triage guidance and medical disclaimers
-- Profile settings with avatar image upload (ImgBB), saved specialists, support tickets, theme toggle (dark/light), toast notifications
+**Server repo:** Node.js, Express.js, TypeScript, MongoDB Atlas, BetterAuth-compatible JWT verification, Stripe, and the selected AI SDK.
 
-## Local Setup
+## 📦 Dependencies
 
-### Prerequisites
+Some of the main packages used in this project include:
 
-- Node.js 18 or later
-- npm
-- The WeCare Server running locally or a deployed API URL
+`next`, `react`, `react-dom`, `typescript`, `better-auth`, `tailwindcss`, `framer-motion`, `lucide-react`, and the shadcn/ui dependencies used by the application.
 
-### Installation
+The complete list of dependencies and development dependencies can be found in `package.json`.
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
+## 🚀 Getting Started (Client)
 
-Open http://localhost:3000.
-
-### Scripts
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm run start` | Start the production server |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript type checking |
-
-## Environment Variables
-
-Public variables exposed to the browser are prefixed with `NEXT_PUBLIC_`.
-
-| Variable | Description |
-| --- | --- |
-| `NEXT_PUBLIC_APP_NAME` | Application display name (`WeCare`) |
-| `NEXT_PUBLIC_APP_URL` | Public URL of the frontend |
-| `NEXT_PUBLIC_API_URL` | Backend API base URL, e.g. `https://we-care-server-murex.vercel.app/api` |
-| `NEXT_PUBLIC_SUPPORT_HOTLINE` | Optional support hotline shown on the contact page |
-| `NEXT_PUBLIC_EMERGENCY_HELPLINE` | Optional emergency helpline shown on the contact page |
-| `NEXT_PUBLIC_MAP_EMBED_URL` | Map embed URL shown on the contact page |
-
-The client does not hold database or OAuth secrets. Authentication requests under `/api/auth/*` are proxied by the Next.js route handler to the WeCare Server Better Auth endpoints, and the browser obtains a Bearer JWT from `/api/auth/token`. Never commit `.env` or `.env.local`. Only `.env.example` is tracked.
-
-Production environment variables are configured in the Vercel project (`we-care`) for the Production environment.
-
-## Project Structure
-
-```text
-src/
-  app/                  App Router pages, layouts, API auth proxy rewrite
-  components/           UI primitives, layout, home, auth, specialists, dashboards
-  hooks/                Reusable hooks (API action state, current user)
-  lib/
-    api/                Fetch client, session/token handling, typed services
-    auth-client.ts      Better Auth browser client (same-origin proxy)
-    auth-routes.ts      Role-based dashboard routes and redirect helpers
-    specialist-search.ts, contact-validation.ts, profile-validation.ts, ...
-  types/
-```
-
-## API Integration
-
-All backend requests go through `src/lib/api/client.ts` using `NEXT_PUBLIC_API_URL`.
-
-- Service modules under `src/lib/api/services/` map HTTP endpoints and payloads.
-- Every service returns `ApiResult<T>` (`{ success: true, data }` or `{ success: false, error }`).
-- Requests include credentials and attach a Bearer JWT acquired from the server auth token endpoint when available.
-- A `401` forces a token refresh and retries once; otherwise the token cache is cleared and a `wecare:session-expired` event is dispatched.
-
-## Authentication and Route Protection
-
-- `AuthProvider` wraps the app and keeps Better Auth session state across reloads.
-- `next.config.ts` rewrites `/api/auth/:path*` to the WeCare Server so sessions, registration, role selection, and JWT issuance use the server's Better Auth instance.
-- Role dashboards: `/dashboard/patient`, `/dashboard/operator`, `/dashboard/admin` (also `/patient/dashboard`, `/operator/dashboard`, `/admin/dashboard`).
-- Unauthenticated users are redirected to `/login?next=<path>` and returned to the requested page after login.
-- Authenticated users visiting another role's dashboard see a 403 access-denied state.
-- Client-side guards handle navigation; the server remains the final authorization boundary.
-
-## Deployment
-
-The project is deployed on Vercel at https://we-care-gamma-bay.vercel.app. Production environment variables are managed in the Vercel dashboard/CLI (`vercel env add <NAME> --environment production`) and are never committed to Git.
+### 1. Clone the repository
 
 ```bash
-vercel --prod
-```
+git clone [https://github.com/TaheraScript/We-Care]
